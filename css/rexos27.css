@@ -441,3 +441,55 @@ html.os27[data-look="holo"] body.v6 .nav-item.active { background: linear-gradie
 body.anim-off html.os27[data-look="holo"] body.v6 .card { animation: none; }
 html.os27[data-look="holo"] body.anim-off.v6, html.os27[data-look="cosmos"] body.anim-off.v6 { animation: none; }
 @media (prefers-reduced-motion: reduce) { html.os27[data-look="cosmos"] body.v6, html.os27[data-look="holo"] body.v6, html.os27[data-look="holo"] body.v6 .card { animation: none !important; } }
+
+/* ----- look: yuletide (Christmas) ----- */
+html.os27[data-look="yuletide"] { --os-accent: #e0393e; --os-accent-2: #f2c14e; --os-ink: #fff7e6; color-scheme: dark; }
+html.os27[data-look="yuletide"] body.v6, html.os27[data-look="yuletide"] body.v6.dark {
+  --bg: #06140e; --bg2: #0b2016; --card: rgba(14,40,28,.76); --sidebar: rgba(7,24,16,.88); --text: #fff4d6; --muted: #a9c4b0; --border: rgba(242,193,78,.22);
+  --blue: var(--os-accent) !important; --blue2: var(--os-accent-2) !important; --blue-soft: color-mix(in srgb, var(--os-accent) 17%, transparent) !important;
+  --green: #5fd68a; --green-soft: color-mix(in srgb, #5fd68a 16%, transparent); --red: #ff5a63; --red-soft: color-mix(in srgb, #ff5a63 16%, transparent);
+  --yellow: #f2c14e; --yellow-soft: color-mix(in srgb, #f2c14e 16%, transparent); --purple: #c9a0e8; --orange: #f59e42; --orange-soft: color-mix(in srgb, #f59e42 15%, transparent);
+  --shadow: 0 24px 56px rgba(0,10,4,.62); --shadow-sm: 0 10px 26px rgba(0,10,4,.45); --r-lg: 26px; --r-md: 20px; --r-sm: 14px;
+  --sb-text: var(--text); --sb-mut: var(--muted); --sb-line: var(--border); --sb-hover: color-mix(in srgb, var(--text) 8%, transparent);
+  --os-glass: rgba(16,46,32,.64); --os-glass-2: rgba(22,60,42,.92); --os-field: rgba(255,240,200,.07); --os-edge: rgba(255,240,200,.13);
+  --font-display: "Lexend","Inter",system-ui,sans-serif; font-family: "Inter",system-ui,sans-serif; color: var(--text);
+}
+html.os27[data-look="yuletide"] body.v6, html.os27[data-look="yuletide"] body.v6.rex-bg-plain, html.os27[data-look="yuletide"] body.v6.rex-bg-plain:not(.dark) {
+  background:
+    radial-gradient(2.4px 2.4px at 10% 12%, #fff, rgba(255,255,255,.25) 45%, transparent 70%), radial-gradient(2px 2px at 26% 44%, #fff, rgba(255,255,255,.25) 45%, transparent 70%), radial-gradient(2.4px 2.4px at 42% 8%, #fff, rgba(255,255,255,.25) 45%, transparent 70%),
+    radial-gradient(2px 2px at 58% 62%, #fff, rgba(255,255,255,.25) 45%, transparent 70%), radial-gradient(2.4px 2.4px at 74% 28%, #fff, rgba(255,255,255,.25) 45%, transparent 70%), radial-gradient(2px 2px at 90% 78%, #fff, rgba(255,255,255,.25) 45%, transparent 70%),
+    radial-gradient(900px 560px at 6% -10%, rgba(224,57,62,.22), transparent 62%), radial-gradient(900px 600px at 100% 100%, rgba(242,193,78,.14), transparent 62%), #06140e;
+  background-attachment: fixed; animation: yt-snow 14s linear infinite;
+}
+@keyframes yt-snow { 0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; } 100% { background-position: 18px 120px, -14px 160px, 22px 100px, -20px 140px, 12px 180px, -10px 110px, 0 0, 0 0, 0 0; } }
+html.os27[data-look="yuletide"] body.v6 .btn-primary { background: linear-gradient(120deg, #e0393e, #b91c1c); color: #fff7e6; border: 0; box-shadow: 0 8px 24px rgba(224,57,62,.35); }
+html.os27[data-look="yuletide"] body.v6 .card { border: 1px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(140deg, rgba(242,193,78,.55), rgba(224,57,62,.4) 55%, rgba(95,214,138,.3)) border-box; }
+html.os27[data-look="yuletide"] body.v6 .nav-item.active { background: linear-gradient(120deg, rgba(224,57,62,.26), rgba(242,193,78,.16)); box-shadow: inset 0 0 0 1px rgba(242,193,78,.45); }
+html.os27[data-look="yuletide"] body.anim-off.v6 { animation: none; }
+@media (prefers-reduced-motion: reduce) { html.os27[data-look="yuletide"] body.v6 { animation: none !important; } }
+
+/* ----- look: snowfall (light Christmas) ----- */
+html.os27[data-look="snowfall"] { --os-accent: #d33a45; --os-accent-2: #2f8fd8; --os-ink: #ffffff; color-scheme: light; }
+html.os27[data-look="snowfall"] body.v6, html.os27[data-look="snowfall"] body.v6.dark {
+  --bg: #eaf3fc; --bg2: #f7fbff; --card: rgba(255,255,255,.88); --sidebar: rgba(244,250,255,.94); --text: #14304a; --muted: #55708a; --border: rgba(60,130,200,.22);
+  --blue: var(--os-accent) !important; --blue2: var(--os-accent-2) !important; --blue-soft: color-mix(in srgb, var(--os-accent) 11%, transparent) !important;
+  --green: #1a8a4f; --green-soft: color-mix(in srgb, #1a8a4f 13%, transparent); --red: #c62a3a; --red-soft: color-mix(in srgb, #c62a3a 12%, transparent);
+  --yellow: #b57a00; --yellow-soft: color-mix(in srgb, #b57a00 14%, transparent); --purple: #6f56d6; --orange: #cc6a12; --orange-soft: color-mix(in srgb, #cc6a12 13%, transparent);
+  --shadow: 0 22px 52px rgba(40,100,170,.16); --shadow-sm: 0 8px 22px rgba(40,100,170,.11); --r-lg: 26px; --r-md: 20px; --r-sm: 14px;
+  --sb-text: var(--text); --sb-mut: var(--muted); --sb-line: var(--border); --sb-hover: color-mix(in srgb, var(--text) 7%, transparent);
+  --os-glass: rgba(255,255,255,.78); --os-glass-2: rgba(255,255,255,.96); --os-field: rgba(40,110,190,.06); --os-edge: rgba(255,255,255,.95);
+  --font-display: "Lexend","Inter",system-ui,sans-serif; font-family: "Inter",system-ui,sans-serif; color: var(--text);
+}
+html.os27[data-look="snowfall"] body.v6, html.os27[data-look="snowfall"] body.v6.rex-bg-plain, html.os27[data-look="snowfall"] body.v6.rex-bg-plain:not(.dark) {
+  background:
+    radial-gradient(3px 3px at 8% 10%, #fff, rgba(255,255,255,.5) 55%, transparent 72%), radial-gradient(2.4px 2.4px at 24% 40%, #fff, rgba(255,255,255,.5) 55%, transparent 72%), radial-gradient(3px 3px at 40% 6%, #fff, rgba(255,255,255,.5) 55%, transparent 72%),
+    radial-gradient(2.4px 2.4px at 57% 58%, #fff, rgba(255,255,255,.5) 55%, transparent 72%), radial-gradient(3px 3px at 73% 24%, #fff, rgba(255,255,255,.5) 55%, transparent 72%), radial-gradient(2.4px 2.4px at 90% 70%, #fff, rgba(255,255,255,.5) 55%, transparent 72%),
+    radial-gradient(900px 560px at 8% -10%, rgba(211,58,69,.1), transparent 62%), radial-gradient(900px 600px at 100% 100%, rgba(47,143,216,.2), transparent 62%), linear-gradient(180deg, #e3f0fb, #f2f8fe);
+  background-attachment: fixed; animation: sf-snow 12s linear infinite;
+}
+@keyframes sf-snow { 0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; } 100% { background-position: 16px 130px, -12px 170px, 20px 110px, -18px 150px, 10px 190px, -8px 120px, 0 0, 0 0, 0 0; } }
+html.os27[data-look="snowfall"] body.v6 .btn-primary { background: linear-gradient(120deg, #d33a45, #b02335); color: #fff !important; border: 0; box-shadow: 0 8px 22px rgba(200,40,60,.3); }
+html.os27[data-look="snowfall"] body.v6 .card { border: 1px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(140deg, rgba(211,58,69,.5), rgba(255,255,255,.9) 45%, rgba(47,143,216,.5)) border-box; }
+html.os27[data-look="snowfall"] body.v6 .nav-item.active { background: linear-gradient(120deg, rgba(211,58,69,.15), rgba(47,143,216,.14)); box-shadow: inset 0 0 0 1px rgba(211,58,69,.35); }
+html.os27[data-look="snowfall"] body.anim-off.v6 { animation: none; }
+@media (prefers-reduced-motion: reduce) { html.os27[data-look="snowfall"] body.v6 { animation: none !important; } }

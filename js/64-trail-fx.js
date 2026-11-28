@@ -26,7 +26,7 @@
     const g = mk('g', { class: 'fx-parts fx-' + THEMES[th].kind, 'aria-hidden': 'true', 'pointer-events': 'none' });
     const N = 16;
     for (let i = 0; i < N; i++) {
-      const x = 30 + ((i * 6151) % 940), dur = 9 + (i * 7) % 9, del = -((i * 5) % dur), sz = 14 + (i * 3) % 12, ch = THEMES[th].p[i % THEMES[th].p.length];
+      const x = 30 + ((i * 6151) % 940), dur = 9 + (i * 7) % 9, del = -((i * 5) % dur), sz = 14 + (i * 3) % 12, ch = (new Date().getMonth() === 11 && i % 3 === 0) ? ['❄️', '🎄', '⭐'][i % 3 + (i % 2)] : THEMES[th].p[i % THEMES[th].p.length];
       const t = mk('text', { x, y: 0, class: 'fx-p', 'font-size': sz, 'text-anchor': 'middle', style: '--dur:' + dur + 's;--del:' + del + 's;--dx:' + (((i * 37) % 60) - 30) + 'px' }, ch);
       g.appendChild(t);
     }

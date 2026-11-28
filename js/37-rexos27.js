@@ -17,6 +17,8 @@
     { id: 'sunset', name: 'Sunset', tag: 'New · Dark', d: 'A warm dusk: coral, amber and magenta glow over deep plum glass.', pv: ['#1a0b1f', '#33142f', '#ff8a5c', '#fff0e6'] },
     { id: 'cosmos', name: 'Cosmos', tag: 'New · Dark', d: 'Deep space with twinkling stars, a slow nebula glow and violet-to-sky edges.', pv: ['#05030f', '#1a1244', '#9d7bff', '#eceaff'] },
     { id: 'holo', name: 'Holo', tag: 'New · Light', d: 'Pearl white glass with a slowly shifting rainbow sheen on every card edge.', pv: ['#eef1fb', '#ffffff', '#6a5cff', '#1c2040'] },
+    { id: 'yuletide', name: 'Yuletide', tag: 'New · Dark', d: 'Deep evergreen glass with candy-red and gold edges and softly falling snow.', pv: ['#06140e', '#12301f', '#e0393e', '#fff4d6'] },
+    { id: 'snowfall', name: 'Snowfall', tag: 'New · Light', d: 'A bright winter morning: snow-white glass, icy blue and candy-red accents.', pv: ['#eef6ff', '#ffffff', '#d33a45', '#14304a'] },
     { id: 'neon', name: 'Midnight Neon', tag: 'Dark', d: 'Deep violet night with hot pink and electric cyan glow.', pv: ['#07050f', '#1a1038', '#ff2bd6', '#f1eaff'] },
     { id: 'ocean', name: 'Ocean', tag: 'Dark', d: 'Deep sea blues with aqua highlights and calm glass.', pv: ['#061a26', '#0f3447', '#2ed3c6', '#e6f7fb'] },
     { id: 'forest', name: 'Forest', tag: 'Dark', d: 'Mossy greens, warm gold and a quiet woodland feel.', pv: ['#0e1a12', '#1d3626', '#8bd450', '#eef3e4'] },

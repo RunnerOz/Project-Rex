@@ -15,6 +15,9 @@
    ============================================================================ */
 window.REX_INSIDER = {
   featured: [
+    { id: 'f-christmas-14-3', date: '2026-11-28', tag: 'New feature', pinned: true, title: 'The Christmas update',
+      body: 'A Christmas countdown and Gift List on Home, a Secret Santa drawer, a one-tap countdown post for Discord, six Christmas templates, two new looks (dark Yuletide and light Snowfall) and festive snow on the Story trail all December. Merry early Christmas from Rex.',
+      link: { label: 'Try the Yuletide look', look: 'yuletide' } },
     { id: 'f-rexos29-leak', date: '2026-11-26', tag: 'Leak', pinned: true, title: 'Leaked: four new looks',
       body: 'A first look at four new looks. Aurora has a slow northern-lights glow behind frosted glass. Sunset is a warm dusk of coral, amber and magenta. Cosmos is deep space with twinkling stars. Holo is pearl-white glass with a shifting rainbow sheen. All four are already inside this update, so you can try them right now.',
       img: 'icons/insider/rexos29-aurora.jpg', imgAlt: 'Rex Home screen in the Aurora look: dark navy glass cards with mint and violet glowing edges', imgCap: 'Home in the Aurora look.',

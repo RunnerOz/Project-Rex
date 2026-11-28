@@ -1854,3 +1854,22 @@ body.anim-off .fx-hp span,body.anim-off .st-li.here,body.anim-off .fx-chip.got s
 .up-q{width:100%;margin:10px 0 4px;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg,#0b1020);color:inherit;font:inherit;box-sizing:border-box}
 .up-hits{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.up-hits li{display:flex;gap:10px}.up-hits p{margin:2px 0 0;font-size:13px;line-height:1.4}.up-hits small{color:var(--muted);font-weight:700}
 .up-none{color:var(--muted);font-size:13px;margin:8px 0 0}
+/* V14.3 Christmas card */
+.xm{margin:0 0 14px;padding:16px;border-radius:20px;border:1px solid color-mix(in srgb,#dc2626 40%,var(--border));background:linear-gradient(135deg,color-mix(in srgb,#dc2626 12%,var(--card,var(--bg2))),color-mix(in srgb,#16a34a 9%,var(--card,var(--bg2))))}.xm[hidden]{display:none}
+.xm-top{display:flex;gap:14px;align-items:center;margin-bottom:12px}.xm-tree{font-size:42px;animation:xm-sway 4s ease-in-out infinite;transform-origin:50% 100%}@keyframes xm-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.xm-head h3{margin:0}.xm-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.xm-form{display:grid;grid-template-columns:1fr 1.4fr 90px auto;gap:8px}.xm-form input,.xm-sum input{min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg,#0b1020);color:inherit;font:inherit;box-sizing:border-box}
+.xm-bar{height:8px;border-radius:9px;background:#8883;margin:12px 0 6px;overflow:hidden}.xm-bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#f2c14e);border-radius:9px;transition:width .4s}
+.xm-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.xm-list li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#8883;border-left:3px solid #dc2626}.xm-list li.got{border-left-color:#16a34a;opacity:.82}.xm-list li.got span{text-decoration:line-through}
+.xm-list label{flex:1;min-width:0;display:flex;gap:10px;align-items:center;cursor:pointer}.xm-list input{width:20px;height:20px;flex:none}.xm-list span{overflow-wrap:anywhere}.xm-list em{font-style:normal;font-weight:700;font-size:13px}
+.xm-x{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 8px}.xm-x:hover{color:#ff6b6b}.xm-empty{color:var(--muted);font-size:13px;margin:10px 0 0}
+.xm-sum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:12px;font-size:13px}.xm-sum label{display:flex;gap:6px;align-items:center}.xm-sum input{width:92px;padding:6px 8px}.xm-sum .ok{color:#4ade80;font-weight:700}.xm-sum .over{color:#ff6b6b;font-weight:700}
+@media (max-width:620px){.xm-form{grid-template-columns:1fr 1fr}.xm-form input:nth-child(2){grid-column:1/-1;order:3}.xm-form button{grid-column:1/-1;order:4}}
+body.anim-off .xm-tree{animation:none}@media (prefers-reduced-motion:reduce){.xm-tree{animation:none}}
+.xm-adv{display:flex;gap:12px;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:14px;background:color-mix(in srgb,#f2c14e 20%,transparent);border:1px solid color-mix(in srgb,#f2c14e 55%,transparent)}.xm-adv.done{background:#8883;border-color:var(--border)}
+.xm-adv>span{font-size:24px}.xm-adv>div{flex:1;min-width:0;display:flex;flex-direction:column}.xm-adv small,.xm-sm{color:var(--muted);font-size:12px}
+.xm-act{margin-top:12px}
+.xm-ss{margin-top:14px;padding:12px 14px;border-radius:14px;background:#8882;border:1px solid var(--border)}.xm-ss summary{cursor:pointer;font-weight:700}.xm-ss>*:not(summary){margin-top:10px}
+.xm-ss textarea,.ss-row input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg,#0b1020);color:inherit;font:inherit}.ss-row{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.ss-card{display:flex;flex-direction:column;gap:6px;margin-top:8px}.ss-sec{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#dc2626 14%,transparent);display:flex;flex-direction:column;gap:6px}.ss-sec small{color:var(--muted)}
+.ss-res{display:flex;flex-direction:column}.ss-res>.sbtn:last-child{margin-top:12px;align-self:flex-start}

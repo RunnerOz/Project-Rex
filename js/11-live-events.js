@@ -678,6 +678,11 @@
   lastSig = sigNow();
   applySkin(); homeCard(); applyFx();
   const first = curView(); if (first) mountNests(first);
-  window.RexEvents = { lists, allInst, inst, rewardsOf, collect: (id, item) => collect(instById(id), item), status: () => sigNow(), placeOf: (id, item) => placeOf(instById(id), item), open: id => { ui.sel = id || null; showView('events'); },
+  /* for the Christmas card on Home: is today's advent door ready? */
+  function adventToday() {
+    const n = new Date(), i = allInst().find(x => x.def.special === 'advent' && x.status === 'active'); if (!i || n.getMonth() !== 11 || n.getDate() > 25) return null;
+    const adv = obj(P.advent[i.id]), day = n.getDate(); return { id: i.id, day, opened: !!adv[day], count: Object.keys(adv).length };
+  }
+  window.RexEvents = { adventToday, lists, allInst, inst, rewardsOf, collect: (id, item) => collect(instById(id), item), status: () => sigNow(), placeOf: (id, item) => placeOf(instById(id), item), open: id => { ui.sel = id || null; showView('events'); },
     _state: () => ({ P, CFG, PREF }), easter, nthWd, EV };
 })();

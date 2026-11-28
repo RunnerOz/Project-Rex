@@ -212,6 +212,19 @@
 
     const CHANGELOG = [
         {
+            version: '14.3.0', date: 'Nov 28, 2026', time: '', icon: '🎄', size: 'big',
+            summary: 'The Christmas update: countdown, Gift List, Secret Santa drawer, Christmas templates and two new looks.',
+            items: [
+                { type: 'feature', text: 'Christmas card on Home: a countdown to December 25 and a Gift List. Add who, what and the price, tick gifts as you buy them, and set an optional budget. It stays on this device.' },
+                { type: 'feature', text: 'Six Christmas templates for Discord: Merry Christmas, Advent Countdown, Secret Santa, Holiday Giveaway, Winter Game Night and New Year Teaser. Find them under Templates.' },
+                { type: 'feature', text: 'A new Yuletide look: deep evergreen glass, candy-red and gold edges and softly falling snow. Pick it in Settings, Appearance, Look.' },
+                { type: 'feature', text: 'Secret Santa drawer on the Christmas card: add the names, list couples who should not draw each other, and Rex pairs everyone so nobody gets themselves. Each person taps their own name to see their match, and you can copy it as a private message. Results are never saved.' },
+                { type: 'feature', text: 'Post the countdown to Discord: one tap loads a ready countdown embed in the message builder, and the card shows whether today\'s advent door is ready.' },
+                { type: 'feature', text: 'A second Christmas look, Snowfall: a bright, light winter morning with snow-white glass, icy blue and candy-red accents and gentle falling snow.' },
+                { type: 'improve', text: 'In December the Story trail gets a little extra snow and trees. Search for Open Christmas Gift List in the command palette (Ctrl+K) to jump to the list any time of year.' }
+            ]
+        },
+        {
             version: '14.2.0', date: 'Nov 26, 2026', time: '', icon: '🌅', size: 'small',
             summary: 'Four new looks and the first leaked photo in Rex Insider.',
             items: [
