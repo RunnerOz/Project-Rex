@@ -2,10 +2,13 @@
 
 Project Rex Center is a local-only Discord webhook dashboard with a holiday center, developer clock, Rex Studio project workspace, restore points, and an update log. All data stays in your browser (`localStorage`); there is no server and no account.
 
-**Current version: V14.3.0**
+**Current version: V14.4.0**
+
+### V14.4.0: Update experience
+A plain Apple-style update screen (logo and one thin bar), an Apple-style Software Update page in Settings with Automatic Updates and Restore Point switches (classic layout still available), Check for updates with a progress bar, and a Release history timeline.
 
 ### V14.3.0: Christmas update
-Christmas countdown, Gift List and Secret Santa drawer on Home, countdown post for Discord, six Christmas templates, Yuletide and Snowfall looks, festive trail snow.
+Christmas countdown, Gift List and Secret Santa drawer and Gingerbread House Builder on Home, countdown post for Discord, six Christmas templates, Yuletide and Snowfall looks, festive trail snow.
 
 ### V14.2.0: New looks
 Four new looks: Aurora, Sunset, Cosmos and Holo, and the first leaked photo in Rex Insider (Insider items can now carry a photo from icons/insider/).

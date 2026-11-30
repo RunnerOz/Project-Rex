@@ -76,25 +76,13 @@ function newsHTML() {
     return groups.map(g => '<div class="ap-grp"><span class="ap-ver">' + esc2(g[0]) + '</span><ul class="ap-news">' + g[1].map(t => '<li><span aria-hidden="true">' + icon(t) + '</span><span>' + esc2(t) + '</span></li>').join('') + '</ul></div>').join('');
 }
 function buildApple(o, title, version, from) {
-    o.className = 'upd-overlay apple show';
-    const DESC = ['Getting everything ready…', 'Fetching the new files…', 'Checking every file…', 'Putting it in place…', 'Tuning things up…', 'Tidying up…', 'Almost there…'];
-    const checks = CHECKS.map((c, i) => '<li data-i="' + i + '"><span class="ck"></span><div><b>' + c[1] + '</b><small>' + DESC[i] + '</small></div></li>').join('');
-    const tt = esc2(title).replace(/(Project Rex|\d+ updates)$/, '<span>$1</span>');
-    o.innerHTML = '<div class="ap-aurora"><i></i><i></i><i></i></div><div class="ap-scroll">' +
-        '<div class="ap-wrap ap-dash">' +
-        '<header class="ap-head"><div class="ap-ringbox"><svg class="ap-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="ap-ring-bg"/><circle cx="60" cy="60" r="54" class="ap-ring-fg" id="apRing"/></svg>' +
-        '<img class="ap-logo" src="icons/rex-mascot.svg" alt="" draggable="false" onerror="this.onerror=null;this.src=\'icons/icon-192.png\'"><div class="ap-pct" id="apPct">0%</div></div>' +
-        '<div class="ap-ht"><div class="ap-title">' + tt + '</div><div class="ap-sub">Installing the latest improvements and fixes…</div>' + (version ? '<div class="ap-vp" aria-label="Updating' + (from ? ' from v' + esc2(from) : '') + ' to v' + esc2(version) + '">' + (from ? '<span>v' + esc2(from) + '</span><i aria-hidden="true">→</i>' : '') + '<b>v' + esc2(version) + '</b></div>' : '') + '</div>' +
-        '<div class="ap-safe"><span aria-hidden="true">✨</span><div><b>Keep Your Data Safe</b><small>Your files are protected!</small></div><i aria-hidden="true">✔</i></div></header>' +
-        '<div class="ap-prog"><div class="ap-bar"><i id="apFill"></i></div><div class="ap-bubble" id="apBubble" aria-hidden="true">0%</div></div>' +
-        '<div class="ap-seg" id="apSeg" aria-hidden="true">' + CHECKS.map(() => '<i></i>').join('') + '</div><div class="ap-step" id="apStep">Step 1 of ' + CHECKS.length + '</div>' +
-        '<div class="ap-stage" id="apStage">Preparing…</div>' +
-        '<div class="ap-eta" id="apEta">Estimating time remaining…</div>' +
-        '<div class="ap-times"><span id="apNow"></span><span class="ap-arrow" aria-hidden="true">→</span><span id="apEnd"></span></div>' +
-        '<div class="ap-panels"><section class="ap-p ap-steps"><h4><span aria-hidden="true">⚙️</span> Update Steps</h4><ul class="ap-checks" id="apChecks">' + checks + '</ul></section>' +
-        '<section class="ap-p ap-new"><h4><span aria-hidden="true">⭐</span> What’s New' + (version ? ' in v' + esc2(version) : '') + '</h4><div id="apNews">' + newsHTML() + '</div><div class="ap-tip" id="apCard"><span class="ap-card-k" id="apCardK">TIP</span><span class="ap-card-t" id="apCardT"></span></div></section></div>' +
-        '<div class="ap-game"><div class="ap-game-bar"><span>🦴 <b>Catch the bones while you wait!</b><small>Keep this page open. Your data is safe.</small></span><em>Score <i id="apScore">0</i> · Best <i id="apBest">0</i></em><button type="button" class="ap-gt" id="apGT" aria-expanded="true">Hide</button></div><div class="ap-arena" id="apArena"></div></div>' +
-        '</div></div>';
+    /* V14.3.1: plain Apple-style update screen: black, the Rex logo, one thin bar. Nothing else. */
+    o.className = 'upd-overlay apple ap-basic show';
+    o.innerHTML = '<div class="apb" role="status" aria-live="polite" aria-label="' + esc2(title || 'Updating') + '">' +
+        '<img class="apb-logo" src="icons/rex-mascot.svg" alt="" draggable="false" onerror="this.onerror=null;this.src=\'icons/icon-192.png\'">' +
+        '<div class="apb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="apFill"></i></div>' +
+        '<div class="apb-eta" id="apEta"></div>' +
+        '<span hidden id="apStage"></span><span hidden id="apNow"></span><span hidden id="apEnd"></span></div>';
     startExtras(title);
 }
 function startExtras(title) {

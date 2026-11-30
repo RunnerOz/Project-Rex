@@ -212,6 +212,14 @@
 
     const CHANGELOG = [
         {
+            version: '14.4.0', date: 'Nov 29, 2026', time: '', icon: '⬆️', size: 'small',
+            summary: 'A calmer update experience: an Apple-style update screen, a Software Update page and a release history.',
+            items: [
+                { type: 'improve', text: 'New update screen: just the Rex logo on black with one thin progress bar, like an Apple update. The Software Update area in Settings now has the same Apple look, with Check for Update, Download and Install, and Automatic Updates switches. You can switch back to the classic layout at the bottom of that page.' },
+                { type: 'improve', text: 'Update Center is easier to use: a Check for updates button with a moving progress bar sits right in the top card, the readiness check folds into one line, and a new Release history timeline shows what changed in each version. Search every update now folds away until you need it.' },
+            ]
+        },
+        {
             version: '14.3.0', date: 'Nov 28, 2026', time: '', icon: '🎄', size: 'big',
             summary: 'The Christmas update: countdown, Gift List, Secret Santa drawer, Christmas templates and two new looks.',
             items: [
@@ -219,6 +227,7 @@
                 { type: 'feature', text: 'Six Christmas templates for Discord: Merry Christmas, Advent Countdown, Secret Santa, Holiday Giveaway, Winter Game Night and New Year Teaser. Find them under Templates.' },
                 { type: 'feature', text: 'A new Yuletide look: deep evergreen glass, candy-red and gold edges and softly falling snow. Pick it in Settings, Appearance, Look.' },
                 { type: 'feature', text: 'Secret Santa drawer on the Christmas card: add the names, list couples who should not draw each other, and Rex pairs everyone so nobody gets themselves. Each person taps their own name to see their match, and you can copy it as a private message. Results are never saved.' },
+                { type: 'feature', text: 'Gingerbread House Builder: pick gumdrops, candy canes, peppermints, icing, stars and more, tap the house to place them, drag to move them, switch the house between gingerbread, chocolate and vanilla, and save a picture to share. Open it from the Christmas card or search Gingerbread in Ctrl+K.' },
                 { type: 'feature', text: 'Post the countdown to Discord: one tap loads a ready countdown embed in the message builder, and the card shows whether today\'s advent door is ready.' },
                 { type: 'feature', text: 'A second Christmas look, Snowfall: a bright, light winter morning with snow-white glass, icy blue and candy-red accents and gentle falling snow.' },
                 { type: 'improve', text: 'In December the Story trail gets a little extra snow and trees. Search for Open Christmas Gift List in the command palette (Ctrl+K) to jump to the list any time of year.' }
