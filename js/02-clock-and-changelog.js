@@ -212,6 +212,15 @@
 
     const CHANGELOG = [
         {
+            version: '14.5.0', date: 'Dec 2, 2026', time: '', icon: '🦙', size: 'small',
+            summary: 'Ask Ollama: chat with a model on your own computer and let it draft Discord messages. Free and local.',
+            items: [
+                { type: 'feature', text: 'New Ask Ollama page: chat with any model you run in Ollama on your own computer. Answers appear word by word, with a Stop button, a model picker and a New chat button. Nothing leaves your computer.' },
+                { type: 'feature', text: 'Message writer: describe a message, pick a tone, and your local model drafts the title, description and message. Review it, then open it in the Webhook Builder. There is also a Write with Ollama button next to Content in the builder.' },
+                { type: 'improve', text: 'Setup help is built in: if Ollama is not running or not allowed yet, the page shows the exact commands for Mac, Windows and Linux. Chats are saved on this device only if you turn that on.' }
+            ]
+        },
+        {
             version: '14.4.0', date: 'Nov 29, 2026', time: '', icon: '⬆️', size: 'small',
             summary: 'A calmer update experience: an Apple-style update screen, a Software Update page and a release history.',
             items: [

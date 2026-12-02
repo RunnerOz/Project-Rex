@@ -2,7 +2,10 @@
 
 Project Rex Center is a local-only Discord webhook dashboard with a holiday center, developer clock, Rex Studio project workspace, restore points, and an update log. All data stays in your browser (`localStorage`); there is no server and no account.
 
-**Current version: V14.4.0**
+**Current version: V14.5.0**
+
+### V14.5.0: Ask Ollama
+A free, local chat page and message writer that use Ollama running on your own computer (default http://localhost:11434). Nothing is sent anywhere else. Needs Ollama installed, a pulled model and OLLAMA_ORIGINS set to your site address; works best in Chrome, Edge or Firefox on the same computer.
 
 ### V14.4.0: Update experience
 A plain Apple-style update screen (logo and one thin bar), an Apple-style Software Update page in Settings with Automatic Updates and Restore Point switches (classic layout still available), Check for updates with a progress bar, and a Release history timeline.
