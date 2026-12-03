@@ -1,19 +1,19 @@
 {
-  "version": "14.5.0",
-  "date": "Dec 2, 2026",
-  "summary": "Ask Ollama: chat with a model on your own computer and let it draft Discord messages. Free and local.",
-  "notes": "New Ask Ollama page: chat with any model you run in Ollama on your own computer. Answers appear word by word, with a Stop button, a model picker and a New chat button. Nothing leaves your computer.",
+  "version": "14.6.0",
+  "date": "Dec 3, 2026",
+  "summary": "Built-in AI: chat and write messages with no app and no setup. Free, and it runs on your own device.",
+  "notes": "Ask AI now has a Built-in engine that runs inside the page on your own graphics chip. No Ollama, no account and no cost. Press Download and start once; the model is saved in your browser and starts fast after that.",
   "changes": [
-    "New Ask Ollama page: chat with any model you run in Ollama on your own computer. Answers appear word by word, with a Stop button, a model picker and a New chat button. Nothing leaves your computer.",
-    "Message writer: describe a message, pick a tone, and your local model drafts the title, description and message. Review it, then open it in the Webhook Builder. There is also a Write with Ollama button next to Content in the builder.",
-    "Setup help is built in: if Ollama is not running or not allowed yet, the page shows the exact commands for Mac, Windows and Linux. Chats are saved on this device only if you turn that on."
+    "Ask AI now has a Built-in engine that runs inside the page on your own graphics chip. No Ollama, no account and no cost. Press Download and start once; the model is saved in your browser and starts fast after that.",
+    "Pick Built-in or Ollama at the top of the page. Chat, answer styles, the creativity slider and the message writer work with both. A Remove downloaded model button frees the disk space.",
+    "The built-in AI needs Chrome or Edge with WebGPU. If your browser cannot run it, the page says so and points you to Ollama. Small models can be wrong, so check anything important."
   ],
   "names": {
     "computer": "RexOS",
     "phone": "RexOS"
   },
   "size": "small",
-  "build": "441da694b38eed32",
+  "build": "1fea1dbd30eb6537",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -101,6 +101,25 @@
   ],
   "history": [
     {
+      "version": "14.6.0",
+      "date": "Dec 3, 2026",
+      "summary": "Built-in AI: chat and write messages with no app and no setup. Free, and it runs on your own device.",
+      "items": [
+        {
+          "type": "feature",
+          "text": "Ask AI now has a Built-in engine that runs inside the page on your own graphics chip. No Ollama, no account and no cost. Press Download and start once; the model is saved in your browser and starts fast after that."
+        },
+        {
+          "type": "feature",
+          "text": "Pick Built-in or Ollama at the top of the page. Chat, answer styles, the creativity slider and the message writer work with both. A Remove downloaded model button frees the disk space."
+        },
+        {
+          "type": "improve",
+          "text": "The built-in AI needs Chrome or Edge with WebGPU. If your browser cannot run it, the page says so and points you to Ollama. Small models can be wrong, so check anything important."
+        }
+      ]
+    },
+    {
       "version": "14.5.0",
       "date": "Dec 2, 2026",
       "summary": "Ask Ollama: chat with a model on your own computer and let it draft Discord messages. Free and local.",
@@ -112,6 +131,10 @@
         {
           "type": "feature",
           "text": "Message writer: describe a message, pick a tone, and your local model drafts the title, description and message. Review it, then open it in the Webhook Builder. There is also a Write with Ollama button next to Content in the builder."
+        },
+        {
+          "type": "improve",
+          "text": "Better chat: a thinking indicator while the model loads, a Regenerate button, Save chat as text, a speed readout, model sizes in the picker, answer styles (Rex helper, Discord writer, Simple teacher, Short answers or your own), a creativity slider, and copy-able download commands for free models to try. The writer has Length and Emoji options and Shorter, Longer, More emojis, More formal and More fun buttons."
         },
         {
           "type": "improve",
