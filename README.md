@@ -2,7 +2,10 @@
 
 Project Rex Center is a local-only Discord webhook dashboard with a holiday center, developer clock, Rex Studio project workspace, restore points, and an update log. All data stays in your browser (`localStorage`); there is no server and no account.
 
-**Current version: V14.6.0**
+**Current version: V14.7.0**
+
+### V14.7.0: Ask AI polish
+Built-in AI auto-starts once downloaded, an "Improve the message in my builder" shortcut, tidier answers, Discord character counters, and a crash guard so a phone that runs out of memory does not crash-loop (safe model, no auto-start).
 
 ### V14.6.0: Built-in AI
 Ask AI can now run a small open model inside the page with WebGPU (WebLLM, Apache-2.0, bundled in lib/). No app or account; the model downloads once from Hugging Face and is cached in the browser. Needs Chrome or Edge with WebGPU.

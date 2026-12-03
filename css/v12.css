@@ -1940,3 +1940,4 @@ body.anim-off .ol-typing i{animation:none}@media (prefers-reduced-motion:reduce)
 .ol-eng{display:flex;gap:6px;margin:12px 0 0}.ol-eng button{flex:1;padding:10px 8px;border-radius:12px;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer;font-weight:700;line-height:1.2}.ol-eng button small{display:block;font-weight:400;opacity:.7;font-size:11px;margin-top:2px}.ol-eng button.on{background:var(--accent,#5865f2);color:#fff;border-color:transparent}
 .ol-pb{height:10px;border-radius:8px;background:#8883;overflow:hidden;margin:10px 0}.ol-pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#38e1ff);border-radius:8px;transition:width .3s}
 .ol-help .btn{white-space:normal;padding-left:18px;padding-right:18px}
+.ol-chip.pri{background:var(--accent,#5865f2);color:#fff;border-color:transparent;font-weight:700}.ol-cnt{margin-left:6px;opacity:.65;font-weight:400}.ol-in textarea{max-height:170px}

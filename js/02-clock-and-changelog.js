@@ -212,6 +212,14 @@
 
     const CHANGELOG = [
         {
+            version: '14.7.0', date: 'Dec 3, 2026', time: '', icon: '🛠️', size: 'small',
+            summary: 'Ask AI polish and a fix so the built-in AI no longer crash-loops on phones.',
+            items: [
+                { type: 'fix', text: 'Built-in AI no longer crash-loops on phones: if the page was closed by a memory crash, Rex does not start the AI by itself next time, switches to the tiniest model and explains why. Phones now start with the tiniest model and no auto-start.' },
+                { type: 'improve', text: 'Ask AI polish: the built-in AI starts by itself once it is downloaded (you can turn that off), an Improve the message in my builder shortcut, tidier answers with bullet lists and headings, Discord character counters in the message writer, and a message box that grows as you type.' }
+            ]
+        },
+        {
             version: '14.6.0', date: 'Dec 3, 2026', time: '', icon: '⚡', size: 'small',
             summary: 'Built-in AI: chat and write messages with no app and no setup. Free, and it runs on your own device.',
             items: [

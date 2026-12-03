@@ -23,6 +23,18 @@
   if (cfg.engine !== 'builtin' && cfg.engine !== 'ollama') cfg.engine = gpuOk() ? 'builtin' : 'ollama';
   if (!BMODELS.some(m => m[0] === cfg.bmodel)) cfg.bmodel = BMODELS[0][0];
   const isB = () => cfg.engine === 'builtin';
+  /* Crash guard (V14.6.1): a phone can run out of memory while loading the AI and the browser kills the tab. We leave a note before loading
+     and remove it when the AI works or the page closes normally. If the note is still there next time, we do NOT start the AI by ourselves. */
+  const TRY = 'rex1406_bi_try';
+  const phone = (() => { try { return (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820) || (navigator.deviceMemory && navigator.deviceMemory <= 4); } catch (e) { return false; } })();
+  if (phone && cfg.auto === undefined) cfg.auto = false;
+  if (phone && !cfg.bready) cfg.bmodel = BMODELS[1][0];
+  let crashed = null;
+  try { const t = localStorage.getItem(TRY); if (t) { crashed = t.split('|')[1] || ''; localStorage.removeItem(TRY); } } catch (e) { /* ignore */ }
+  if (crashed) { cfg.auto = false; if (cfg.bmodel !== BMODELS[1][0]) cfg.bmodel = BMODELS[1][0]; cfg.bready = ''; jset(KS, cfg); }
+  const tryOn = () => { try { localStorage.setItem(TRY, Date.now() + '|' + cfg.bmodel); } catch (e) { /* ignore */ } };
+  const tryOff = () => { try { localStorage.removeItem(TRY); } catch (e) { /* ignore */ } };
+  window.addEventListener('pagehide', tryOff);
   const canRun = () => isB() ? bi.status === 'ready' : !!cfg.model;
   let libP = null;
   const loadLib = () => libP || (libP = import('../lib/web-llm.js').catch(e => { libP = null; throw e; }));
@@ -30,15 +42,15 @@
   async function biStart() {
     if (bi.status === 'loading') return;
     if (!gpuOk()) { bi.status = 'error'; bi.msg = friendly('WebGPU'); paint(); return; }
-    bi.status = 'loading'; bi.pct = 0; bi.text = 'Starting…'; bi.msg = ''; paint();
+    bi.status = 'loading'; bi.pct = 0; bi.text = 'Starting…'; bi.msg = ''; tryOn(); paint();
     try {
       let ad = null; try { ad = await navigator.gpu.requestAdapter(); } catch (e) { ad = null; }
       if (!ad) throw new Error('WebGPU adapter not available');
       const lib = await loadLib();
       if (bi.engine) { try { await bi.engine.unload(); } catch (e) { /* ignore */ } bi.engine = null; }
       bi.engine = await lib.CreateMLCEngine(cfg.bmodel, { initProgressCallback: p => { bi.pct = Math.round((p.progress || 0) * 100); bi.text = String(p.text || ''); const b = box(), bar = b && b.querySelector('#biBar'), tx = b && b.querySelector('#biTxt'); if (bar) bar.style.width = bi.pct + '%'; if (tx) tx.textContent = bi.pct + '% · ' + bi.text.slice(0, 110); const pb = b && b.querySelector('.ol-pb'); if (pb) pb.setAttribute('aria-valuenow', bi.pct); } });
-      bi.status = 'ready'; cfg.bready = cfg.bmodel; saveCfg();
-    } catch (e) { bi.status = 'error'; bi.msg = friendly(e); bi.engine = null; }
+      bi.status = 'ready'; cfg.bready = cfg.bmodel; saveCfg(); setTimeout(() => { if (bi.status === 'ready') tryOff(); }, 20000);
+    } catch (e) { bi.status = 'error'; bi.msg = friendly(e); bi.engine = null; tryOff(); }
     paint();
   }
   async function biRemove() {
@@ -49,7 +61,7 @@
     const m = BMODELS.find(x => x[0] === cfg.bmodel) || BMODELS[0], cached = cfg.bready === m[0];
     if (!gpuOk()) return '<div class="ol-help"><b>This browser can\'t run the built-in AI.</b><p>It needs WebGPU. Try Chrome or Edge on a computer with a normal graphics chip, or switch to Ollama above.</p></div>';
     if (bi.status === 'loading') return '<div class="ol-help"><b>' + (cached ? 'Starting the AI…' : 'Downloading the AI (one time)…') + '</b><div class="ol-pb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + bi.pct + '"><i id="biBar" style="width:' + bi.pct + '%"></i></div><p class="ol-sm" id="biTxt">' + bi.pct + '% · ' + E(bi.text.slice(0, 110)) + '</p><p class="ol-sm">Keep this tab open. After this it is saved in your browser and starts fast.</p></div>';
-    return '<div class="ol-help">' + (bi.status === 'error' ? '<p class="ol-err">⚠️ ' + E(bi.msg) + '</p>' : '') + '<b>Built-in AI · no setup</b><p>Runs inside this page on your own graphics chip. Free, no account, and your questions never leave your device.</p>' +
+    return '<div class="ol-help">' + (bi.status === 'error' ? '<p class="ol-err">⚠️ ' + E(bi.msg) + '</p>' : '') + (crashed ? '<p class="ol-err">⚠️ The AI did not finish last time. Your phone or browser probably ran out of memory, so Rex switched to the tiniest model and turned off auto-start. Tap the button to try again.</p>' : '') + (phone && !crashed ? '<p class="ol-sm">📱 Phones have little graphics memory, so the built-in AI can crash the page. Rex picked the tiniest model. A computer works much better.</p>' : '') + '<b>Built-in AI · no setup</b><p>Runs inside this page on your own graphics chip. Free, no account, and your questions never leave your device.</p>' +
       '<p><button type="button" class="btn btn-primary" data-ol="bstart">' + (cached ? '▶ Start' : '⬇ Download &amp; start (' + m[2] + ', one time)') + '</button></p>' +
       (cached ? '' : '<p class="ol-sm">The download uses your internet data once. Use Wi-Fi if your plan is limited. Answers from small models can be wrong, so check anything important.</p>') + '</div>';
   }
@@ -76,10 +88,11 @@
 
   /* tiny safe formatter: escape first, then ```code```, `code`, **bold**, line breaks */
   function fmt(t) {
-    let h = E(t);
-    h = h.replace(/```(?:[a-zA-Z0-9]*)\n?([\s\S]*?)```/g, (m, c) => '<pre class="ol-code">' + c.replace(/\n$/, '') + '</pre>');
-    h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
-    return h.replace(/\n/g, '<br>').replace(/(<pre[^>]*>[\s\S]*?<\/pre>)/g, m => m.replace(/<br>/g, '\n'));
+    let h = E(t).replace(/```(?:[a-zA-Z0-9]*)\n?([\s\S]*?)```/g, (m, c) => '<pre class="ol-code">' + c.replace(/\n$/, '') + '</pre>');
+    return h.split(/(<pre[\s\S]*?<\/pre>)/).map(part => {
+      if (part.indexOf('<pre') === 0) return part;
+      return part.replace(/^#{1,4} +(.+)$/gm, '<b>$1</b>').replace(/^\s*[-*] +(.+)$/gm, '• $1').replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    }).join('');
   }
 
   function setupHTML() {
@@ -108,7 +121,7 @@
     el.innerHTML = '<div class="card ol"><div class="ol-top"><div><h2>🤖 Ask AI</h2><small>Runs on your own computer. Free. Nothing leaves it.</small></div><div class="ol-st">' + st + '</div></div>' +
       '<div class="ol-eng" role="radiogroup" aria-label="AI engine"><button type="button" role="radio" aria-checked="' + isB() + '" class="' + (isB() ? 'on' : '') + '" data-ol="eng-builtin">⚡ Built-in <small>no setup</small></button><button type="button" role="radio" aria-checked="' + !isB() + '" class="' + (!isB() ? 'on' : '') + '" data-ol="eng-ollama">🦙 Ollama <small>stronger, needs the app</small></button></div>' +
       (isB() ? '<div class="ol-bar"><select id="biModel" aria-label="Built-in model"' + (bi.status === 'loading' ? ' disabled' : '') + '>' + BMODELS.map(m => '<option value="' + m[0] + '"' + (m[0] === cfg.bmodel ? ' selected' : '') + '>' + E(m[1]) + '</option>').join('') + '</select><button type="button" class="sbtn" data-ol="cfg" aria-expanded="false">⚙️ Settings</button></div>' : '<div class="ol-bar"><select id="olModel" aria-label="Model"' + (models.length ? '' : ' disabled') + '>' + (opts || '<option>No models</option>') + '</select><button type="button" class="sbtn" data-ol="refresh">🔄 Refresh</button><button type="button" class="sbtn" data-ol="cfg" aria-expanded="false">⚙️ Settings</button></div>') +
-      '<div class="ol-cfg" id="olCfg" hidden>' + (isB() ? '' : '<label>Ollama address<input id="olHost" value="' + E(cfg.host) + '" spellcheck="false" autocomplete="off"></label>') + '<label>Style of answers<select id="olPersona">' + Object.keys(PERSONAS).map(k => '<option value="' + k + '"' + (k === cfg.persona ? ' selected' : '') + '>' + PERSONAS[k][0] + '</option>').join('') + '</select></label><label id="olCustWrap"' + (cfg.persona === 'custom' ? '' : ' hidden') + '>Your instructions<textarea id="olCust" rows="3" maxlength="600" placeholder="Example: You are a pirate. Answer like a pirate.">' + E(cfg.custom) + '</textarea></label><label>Creativity: <span id="olTv">' + cfg.temp.toFixed(1) + '</span><input type="range" id="olTemp" min="0" max="1.5" step="0.1" value="' + cfg.temp + '"><small>Low is careful and steady. High is more creative and more random.</small></label><label class="ol-chk"><input type="checkbox" id="olSave"' + (cfg.save ? ' checked' : '') + '> Save chats on this device</label><button type="button" class="sbtn" data-ol="apply">' + (isB() ? 'Save' : 'Save &amp; reconnect') + '</button>' + (isB() ? '<button type="button" class="sbtn" data-ol="bremove">🗑 Remove downloaded model (free up disk space)</button>' : sugHTML()) + '</div>' +
+      '<div class="ol-cfg" id="olCfg" hidden>' + (isB() ? '' : '<label>Ollama address<input id="olHost" value="' + E(cfg.host) + '" spellcheck="false" autocomplete="off"></label>') + '<label>Style of answers<select id="olPersona">' + Object.keys(PERSONAS).map(k => '<option value="' + k + '"' + (k === cfg.persona ? ' selected' : '') + '>' + PERSONAS[k][0] + '</option>').join('') + '</select></label><label id="olCustWrap"' + (cfg.persona === 'custom' ? '' : ' hidden') + '>Your instructions<textarea id="olCust" rows="3" maxlength="600" placeholder="Example: You are a pirate. Answer like a pirate.">' + E(cfg.custom) + '</textarea></label><label>Creativity: <span id="olTv">' + cfg.temp.toFixed(1) + '</span><input type="range" id="olTemp" min="0" max="1.5" step="0.1" value="' + cfg.temp + '"><small>Low is careful and steady. High is more creative and more random.</small></label>' + (isB() ? '<label class="ol-chk"><input type="checkbox" id="olAuto"' + (cfg.auto !== false ? ' checked' : '') + '> Start the AI by itself when I open this page (after the first download)</label>' : '') + '<label class="ol-chk"><input type="checkbox" id="olSave"' + (cfg.save ? ' checked' : '') + '> Save chats on this device</label><button type="button" class="sbtn" data-ol="apply">' + (isB() ? 'Save' : 'Save &amp; reconnect') + '</button>' + (isB() ? '<button type="button" class="sbtn" data-ol="bremove">🗑 Remove downloaded model (free up disk space)</button>' : sugHTML()) + '</div>' +
       (ready ? '<div class="ol-tabs" role="tablist"><button type="button" role="tab" aria-selected="' + (tab === 'chat') + '" data-ol="tab-chat" class="' + (tab === 'chat' ? 'on' : '') + '">💬 Chat</button><button type="button" role="tab" aria-selected="' + (tab === 'write') + '" data-ol="tab-write" class="' + (tab === 'write' ? 'on' : '') + '">✍️ Message writer</button></div>' : '') + body + '</div>';
     const n = el.querySelector('#olIn'); if (n && draft) n.value = draft; const w = el.querySelector('#olWq'); if (w && wdraft) w.value = wdraft;
     const log = el.querySelector('#olLog'); if (log) log.scrollTop = log.scrollHeight;
@@ -116,7 +129,7 @@
 
   function chatHTML() {
     const chips = ['Write a friendly Discord welcome message', 'Explain what a Discord webhook is', 'Give me 5 ideas for a server event', 'Help me fix a webhook error'];
-    const log = msgs.length ? msgs.map((m, i) => '<div class="ol-m ' + m.role + '"><b>' + (m.role === 'user' ? 'You' : 'AI') + '</b><div>' + (busy && !m.content && i === msgs.length - 1 ? '<span class="ol-typing" aria-label="Thinking"><i></i><i></i><i></i></span><small class="ol-sm"> The first answer can take a while while the model loads.</small>' : fmt(m.content)) + '</div>' + (m.role === 'assistant' && m.content && !(busy && i === msgs.length - 1) ? '<span class="ol-mb"><button type="button" class="sbtn" data-ol="copy" data-i="' + i + '">Copy</button><button type="button" class="sbtn" data-ol="tobuilder" data-i="' + i + '">Use in builder</button>' + (i === msgs.length - 1 ? '<button type="button" class="sbtn" data-ol="regen">🔁 Regenerate</button>' + (speed ? '<small class="ol-sp">' + E(speed) + '</small>' : '') : '') + '</span>' : '') + '</div>').join('') : '<div class="ol-empty"><p>Ask anything. Try one of these:</p>' + chips.map(c => '<button type="button" class="ol-chip" data-ol="chip" data-t="' + E(c) + '">' + E(c) + '</button>').join('') + '</div>';
+    const log = msgs.length ? msgs.map((m, i) => '<div class="ol-m ' + m.role + '"><b>' + (m.role === 'user' ? 'You' : 'AI') + '</b><div>' + (busy && !m.content && i === msgs.length - 1 ? '<span class="ol-typing" aria-label="Thinking"><i></i><i></i><i></i></span><small class="ol-sm"> The first answer can take a while while the model loads.</small>' : fmt(m.content)) + '</div>' + (m.role === 'assistant' && m.content && !(busy && i === msgs.length - 1) ? '<span class="ol-mb"><button type="button" class="sbtn" data-ol="copy" data-i="' + i + '">Copy</button><button type="button" class="sbtn" data-ol="tobuilder" data-i="' + i + '">Use in builder</button>' + (i === msgs.length - 1 ? '<button type="button" class="sbtn" data-ol="regen">🔁 Regenerate</button>' + (speed ? '<small class="ol-sp">' + E(speed) + '</small>' : '') : '') + '</span>' : '') + '</div>').join('') : '<div class="ol-empty"><p>Ask anything. Try one of these:</p>' + '<button type="button" class="ol-chip pri" data-ol="chipb">✨ Improve the message in my builder</button>' + chips.map(c => '<button type="button" class="ol-chip" data-ol="chip" data-t="' + E(c) + '">' + E(c) + '</button>').join('') + '</div>';
     return '<div class="ol-log" id="olLog" aria-live="polite">' + log + '</div><div class="ol-in"><textarea id="olIn" rows="2" maxlength="4000" placeholder="Ask a question…  (Enter to send, Shift+Enter for a new line)" aria-label="Your question"></textarea>' +
       (busy ? '<button type="button" class="btn" data-ol="stop">⏹ Stop</button>' : '<button type="button" class="btn btn-primary" data-ol="send">Send</button>') + '</div>' +
       '<div class="ol-foot"><span><button type="button" class="sbtn" data-ol="new">🗑 New chat</button> <button type="button" class="sbtn" data-ol="export"' + (msgs.length ? '' : ' disabled') + '>⬇ Save chat as text</button></span><small>Small local models can make mistakes. Check anything important.</small></div>';
@@ -127,7 +140,7 @@
     return '<div class="ol-w"><p class="ol-sm">Describe the message you want. Rex asks your model for a title, a description and a message, then puts them in the Webhook Builder. You review it before anything is sent.</p>' +
       '<textarea id="olWq" rows="3" maxlength="600" placeholder="Example: A friendly announcement for our Friday movie night, 8 PM, bring snacks"></textarea>' +
       '<div class="ol-row"><label>Tone <select id="olTone">' + ['Friendly', 'Excited', 'Professional', 'Funny', 'Short and simple'].map(t => '<option' + (t === wopt.tone ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><label>Length <select id="olLen">' + ['Short', 'Medium', 'Long'].map(t => '<option' + (t === wopt.len ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><label class="ol-chk"><input type="checkbox" id="olEmo"' + (wopt.emoji ? ' checked' : '') + '> Emojis</label>' + (busy ? '<button type="button" class="btn" data-ol="stop">⏹ Stop</button>' : '<button type="button" class="btn btn-primary" data-ol="write">✨ Write it</button>') + '</div>' +
-      (d ? '<div class="ol-draft"><h4>Draft</h4><label>Title<input id="odT" value="' + E(d.title) + '" maxlength="256"></label><label>Description<textarea id="odD" rows="5" maxlength="4096">' + E(d.description) + '</textarea></label><label>Message above the embed<textarea id="odC" rows="2" maxlength="2000">' + E(d.content) + '</textarea></label><div class="ol-row ol-ref"><small>Tweak it:</small><button type="button" class="sbtn" data-ol="refine" data-t="Make it shorter.">Shorter</button><button type="button" class="sbtn" data-ol="refine" data-t="Make it longer with a bit more detail.">Longer</button><button type="button" class="sbtn" data-ol="refine" data-t="Add fitting emojis.">More emojis</button><button type="button" class="sbtn" data-ol="refine" data-t="Make it more formal and professional.">More formal</button><button type="button" class="sbtn" data-ol="refine" data-t="Make it more fun and playful.">More fun</button></div><div class="ol-row"><button type="button" class="btn btn-primary" data-ol="send-builder">Open in Webhook Builder</button><button type="button" class="sbtn" data-ol="write">🔁 Try again</button></div></div>' : '') + '</div>';
+      (d ? '<div class="ol-draft"><h4>Draft</h4><label>Title <small class="ol-cnt" data-for="odT" data-max="256">' + d.title.length + ' / 256</small><input id="odT" value="' + E(d.title) + '" maxlength="256"></label><label>Description <small class="ol-cnt" data-for="odD" data-max="4096">' + d.description.length + ' / 4096</small><textarea id="odD" rows="5" maxlength="4096">' + E(d.description) + '</textarea></label><label>Message above the embed <small class="ol-cnt" data-for="odC" data-max="2000">' + d.content.length + ' / 2000</small><textarea id="odC" rows="2" maxlength="2000">' + E(d.content) + '</textarea></label><div class="ol-row ol-ref"><small>Tweak it:</small><button type="button" class="sbtn" data-ol="refine" data-t="Make it shorter.">Shorter</button><button type="button" class="sbtn" data-ol="refine" data-t="Make it longer with a bit more detail.">Longer</button><button type="button" class="sbtn" data-ol="refine" data-t="Add fitting emojis.">More emojis</button><button type="button" class="sbtn" data-ol="refine" data-t="Make it more formal and professional.">More formal</button><button type="button" class="sbtn" data-ol="refine" data-t="Make it more fun and playful.">More fun</button></div><div class="ol-row"><button type="button" class="btn btn-primary" data-ol="send-builder">Open in Webhook Builder</button><button type="button" class="sbtn" data-ol="write">🔁 Try again</button></div></div>' : '') + '</div>';
   }
 
   async function stream(messages, onTok, opts) {
@@ -135,8 +148,8 @@
       const eng = bi.engine; if (!eng) throw new Error('The built-in AI is not started yet.');
       ctrl = { abort() { try { eng.interruptGenerate(); } catch (e) { /* ignore */ } } }; speed = '';
       const it = await eng.chat.completions.create({ messages, stream: true, temperature: (opts && opts.temp != null) ? opts.temp : cfg.temp, stream_options: { include_usage: true } });
-      let all = ''; for await (const ch of it) { const t = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (t) { all += t; if (onTok) onTok(all); } const x = ch.usage && ch.usage.extra; if (x && x.decode_tokens_per_s) speed = x.decode_tokens_per_s.toFixed(1) + ' tokens per second'; }
-      return all;
+      tryOn(); let all = ''; for await (const ch of it) { const t = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (t) { all += t; if (onTok) onTok(all); } const x = ch.usage && ch.usage.extra; if (x && x.decode_tokens_per_s) speed = x.decode_tokens_per_s.toFixed(1) + ' tokens per second'; }
+      tryOff(); return all;
     }
     ctrl = new AbortController();
     const body = Object.assign({ model: cfg.model, messages, stream: !(opts && opts.json), options: { temperature: (opts && opts.temp != null) ? opts.temp : cfg.temp } }, opts && opts.json ? { format: 'json' } : {});
@@ -195,10 +208,11 @@
     const b = e.target.closest('[data-ol]'); if (!b || !box() || !box().contains(b)) return; const k = b.dataset.ol;
     if (k === 'refresh') ping();
     else if (k === 'cfg') { const c = box().querySelector('#olCfg'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', String(!c.hidden)); }
-    else if (k === 'apply') { const hh = box().querySelector('#olHost'); if (hh) cfg.host = hh.value.trim() || 'http://localhost:11434'; cfg.save = box().querySelector('#olSave').checked; cfg.persona = box().querySelector('#olPersona').value; cfg.custom = box().querySelector('#olCust').value.slice(0, 600); cfg.temp = +box().querySelector('#olTemp').value; saveCfg(); saveChat(); if (isB()) paint(); else ping(); }
+    else if (k === 'apply') { const hh = box().querySelector('#olHost'); if (hh) cfg.host = hh.value.trim() || 'http://localhost:11434'; cfg.save = box().querySelector('#olSave').checked; const au = box().querySelector('#olAuto'); if (au) cfg.auto = au.checked; cfg.persona = box().querySelector('#olPersona').value; cfg.custom = box().querySelector('#olCust').value.slice(0, 600); cfg.temp = +box().querySelector('#olTemp').value; saveCfg(); saveChat(); if (isB()) paint(); else ping(); }
     else if (k === 'tab-chat' || k === 'tab-write') { tab = k === 'tab-chat' ? 'chat' : 'write'; paint(); }
     else if (k === 'send') { const n = box().querySelector('#olIn'); const v = n.value; n.value = ''; send(v); }
     else if (k === 'chip') send(b.dataset.t);
+    else if (k === 'chipb') { const g = id => ((document.querySelector(id) || {}).value || '').trim(); const t = g('#eTitle'), d = g('#eDesc'), m = g('#message'); if (!t && !d && !m) { say('Your builder is empty. Write something there first.', 'info'); return; } send('Improve this Discord message. Keep the meaning, make it clearer and friendlier, and keep Discord formatting. Reply with the improved text only.\n\n' + (m ? 'Message: ' + m.slice(0, 1500) + '\n' : '') + (t ? 'Title: ' + t.slice(0, 250) + '\n' : '') + (d ? 'Description: ' + d.slice(0, 2500) : '')); }
     else if (k === 'stop') { if (ctrl) ctrl.abort(); }
     else if (k === 'new') { if (ctrl) ctrl.abort(); msgs = []; busy = false; saveChat(); paint(); }
     else if (k === 'copy') { const m = msgs[+b.dataset.i]; if (m) { try { navigator.clipboard.writeText(m.content).then(() => say('Copied.')); } catch (er) { say('Could not copy.', 'error'); } } }
@@ -215,13 +229,13 @@
   }
   function onKey(e) { if (e.target && e.target.id === 'olIn' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const v = e.target.value; e.target.value = ''; send(v); } }
   function onChange(e) { const t = e.target; if (t && t.id === 'olModel') { cfg.model = t.value; saveCfg(); } else if (t && t.id === 'biModel') { cfg.bmodel = t.value; saveCfg(); if (bi.engine) { try { bi.engine.unload(); } catch (er) { /* ignore */ } bi.engine = null; } bi.status = 'idle'; paint(); } else if (t && t.id === 'olPersona') { const w = box().querySelector('#olCustWrap'); if (w) w.hidden = t.value !== 'custom'; } }
-  function onInput(e) { if (e.target && e.target.id === 'olTemp') { const v = box().querySelector('#olTv'); if (v) v.textContent = (+e.target.value).toFixed(1); } }
+  function onInput(e) { const t = e.target; if (t && t.id === 'olIn') { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 170) + 'px'; } if (t && t.dataset === undefined) return; if (t && /^od[TDC]$/.test(t.id)) { const c = box().querySelector('.ol-cnt[data-for=' + t.id + ']'); if (c) c.textContent = t.value.length + ' / ' + c.dataset.max; } if (e.target && e.target.id === 'olTemp') { const v = box().querySelector('#olTv'); if (v) v.textContent = (+e.target.value).toFixed(1); } }
 
   let wired = false;
   function open() {
     const el = box(); if (!el) return;
     if (!wired) { wired = true; el.addEventListener('click', onClick); el.addEventListener('keydown', onKey); el.addEventListener('change', onChange); el.addEventListener('input', onInput); }
-    paint(); if (!isB()) ping();
+    paint(); if (!isB()) ping(); else if (bi.status === 'idle' && cfg.auto !== false && cfg.bready === cfg.bmodel) biStart();
   }
   try { if (typeof views === 'object') views.ollama = ['Ask AI', 'Chat and write messages with an AI on your own computer']; } catch (e) { /* ignore */ }
   const prev = window.showView;
