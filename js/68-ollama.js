@@ -65,6 +65,7 @@
       '<p><button type="button" class="btn btn-primary" data-ol="bstart">' + (cached ? '▶ Start' : '⬇ Download &amp; start (' + m[2] + ', one time)') + '</button></p>' +
       (cached ? '' : '<p class="ol-sm">The download uses your internet data once. Use Wi-Fi if your plan is limited. Answers from small models can be wrong, so check anything important.</p>') + '</div>';
   }
+  const EXT = [];
   let models = [], online = null, ctrl = null, busy = false, tab = 'chat', lastDraft = null, err = '';
   const host = () => String(cfg.host || '').trim().replace(/\/+$/, '') || 'http://localhost:11434';
   const hostOk = () => /^https?:\/\/[^\s/]+(:\d+)?$/i.test(host());
@@ -113,25 +114,25 @@
     const st = isB() ? (bi.status === 'ready' ? '<span class="ol-dot on"></span>Ready · ' + E(bm[1].split(' (')[0]) : bi.status === 'loading' ? '<span class="ol-dot wait"></span>Starting…' : bi.status === 'error' ? '<span class="ol-dot off"></span>Problem' : '<span class="ol-dot wait"></span>Not started') : online === null ? '<span class="ol-dot wait"></span>Checking…' : online ? '<span class="ol-dot on"></span>Connected · ' + models.length + ' model' + (models.length === 1 ? '' : 's') : '<span class="ol-dot off"></span>Not connected';
     const opts = models.map(m => '<option value="' + E(m) + '"' + (m === cfg.model ? ' selected' : '') + '>' + E(m) + (sizes[m] ? ' (' + gb(sizes[m]) + ')' : '') + '</option>').join('');
     let body;
-    if (isB()) body = bi.status === 'ready' ? (tab === 'write' ? writerHTML() : chatHTML()) : biPanel();
+    const bodyFor = () => { const x = EXT.find(t => t.id === tab); return tab === 'write' ? writerHTML() : x ? x.render() : chatHTML(); };
+    if (isB()) body = bi.status === 'ready' ? bodyFor() : biPanel();
     else if (online === false) body = setupHTML();
     else if (online && !models.length) body = '<div class="ol-help"><b>Connected, but no models yet.</b><p>Download one (free), then press Refresh.</p>' + sugHTML() + '</div>';
-    else if (tab === 'write') body = writerHTML();
-    else body = chatHTML();
-    el.innerHTML = '<div class="card ol"><div class="ol-top"><div><h2>🤖 Ask AI</h2><small>Runs on your own computer. Free. Nothing leaves it.</small></div><div class="ol-st">' + st + '</div></div>' +
-      '<div class="ol-eng" role="radiogroup" aria-label="AI engine"><button type="button" role="radio" aria-checked="' + isB() + '" class="' + (isB() ? 'on' : '') + '" data-ol="eng-builtin">⚡ Built-in <small>no setup</small></button><button type="button" role="radio" aria-checked="' + !isB() + '" class="' + (!isB() ? 'on' : '') + '" data-ol="eng-ollama">🦙 Ollama <small>stronger, needs the app</small></button></div>' +
-      (isB() ? '<div class="ol-bar"><select id="biModel" aria-label="Built-in model"' + (bi.status === 'loading' ? ' disabled' : '') + '>' + BMODELS.map(m => '<option value="' + m[0] + '"' + (m[0] === cfg.bmodel ? ' selected' : '') + '>' + E(m[1]) + '</option>').join('') + '</select><button type="button" class="sbtn" data-ol="cfg" aria-expanded="false">⚙️ Settings</button></div>' : '<div class="ol-bar"><select id="olModel" aria-label="Model"' + (models.length ? '' : ' disabled') + '>' + (opts || '<option>No models</option>') + '</select><button type="button" class="sbtn" data-ol="refresh">🔄 Refresh</button><button type="button" class="sbtn" data-ol="cfg" aria-expanded="false">⚙️ Settings</button></div>') +
+    else body = bodyFor();
+    el.innerHTML = '<div class="card ol"><div class="ol-top"><div><small>Runs on your own computer · free · nothing leaves it</small></div><div class="ol-st">' + st + '</div></div>' +
+      '<div class="ol-ctl"><div class="ol-eng" role="radiogroup" aria-label="AI engine"><button type="button" role="radio" aria-checked="' + isB() + '" class="' + (isB() ? 'on' : '') + '" data-ol="eng-builtin">⚡ Built-in</button><button type="button" role="radio" aria-checked="' + !isB() + '" class="' + (!isB() ? 'on' : '') + '" data-ol="eng-ollama">🦙 Ollama</button></div>' +
+      (isB() ? '<div class="ol-bar"><select id="biModel" aria-label="Built-in model"' + (bi.status === 'loading' ? ' disabled' : '') + '>' + BMODELS.map(m => '<option value="' + m[0] + '"' + (m[0] === cfg.bmodel ? ' selected' : '') + '>' + E(m[1]) + '</option>').join('') + '</select><button type="button" class="sbtn" data-ol="cfg" aria-label="Settings" title="Settings" aria-expanded="false">⚙️</button></div>' : '<div class="ol-bar"><select id="olModel" aria-label="Model"' + (models.length ? '' : ' disabled') + '>' + (opts || '<option>No models</option>') + '</select><button type="button" class="sbtn" data-ol="refresh">🔄 Refresh</button><button type="button" class="sbtn" data-ol="cfg" aria-label="Settings" title="Settings" aria-expanded="false">⚙️</button></div>') + '</div>' +
       '<div class="ol-cfg" id="olCfg" hidden>' + (isB() ? '' : '<label>Ollama address<input id="olHost" value="' + E(cfg.host) + '" spellcheck="false" autocomplete="off"></label>') + '<label>Style of answers<select id="olPersona">' + Object.keys(PERSONAS).map(k => '<option value="' + k + '"' + (k === cfg.persona ? ' selected' : '') + '>' + PERSONAS[k][0] + '</option>').join('') + '</select></label><label id="olCustWrap"' + (cfg.persona === 'custom' ? '' : ' hidden') + '>Your instructions<textarea id="olCust" rows="3" maxlength="600" placeholder="Example: You are a pirate. Answer like a pirate.">' + E(cfg.custom) + '</textarea></label><label>Creativity: <span id="olTv">' + cfg.temp.toFixed(1) + '</span><input type="range" id="olTemp" min="0" max="1.5" step="0.1" value="' + cfg.temp + '"><small>Low is careful and steady. High is more creative and more random.</small></label>' + (isB() ? '<label class="ol-chk"><input type="checkbox" id="olAuto"' + (cfg.auto !== false ? ' checked' : '') + '> Start the AI by itself when I open this page (after the first download)</label>' : '') + '<label class="ol-chk"><input type="checkbox" id="olSave"' + (cfg.save ? ' checked' : '') + '> Save chats on this device</label><button type="button" class="sbtn" data-ol="apply">' + (isB() ? 'Save' : 'Save &amp; reconnect') + '</button>' + (isB() ? '<button type="button" class="sbtn" data-ol="bremove">🗑 Remove downloaded model (free up disk space)</button>' : sugHTML()) + '</div>' +
-      (ready ? '<div class="ol-tabs" role="tablist"><button type="button" role="tab" aria-selected="' + (tab === 'chat') + '" data-ol="tab-chat" class="' + (tab === 'chat' ? 'on' : '') + '">💬 Chat</button><button type="button" role="tab" aria-selected="' + (tab === 'write') + '" data-ol="tab-write" class="' + (tab === 'write' ? 'on' : '') + '">✍️ Message writer</button></div>' : '') + body + '</div>';
+      (ready ? '<div class="ol-tabs" role="tablist"><button type="button" role="tab" aria-selected="' + (tab === 'chat') + '" data-ol="tab-chat" class="' + (tab === 'chat' ? 'on' : '') + '">💬 Chat</button><button type="button" role="tab" aria-selected="' + (tab === 'write') + '" data-ol="tab-write" class="' + (tab === 'write' ? 'on' : '') + '">✍️ Message writer</button>' + EXT.map(x => '<button type="button" role="tab" aria-selected="' + (tab === x.id) + '" data-ol="tab-' + x.id + '" class="' + (tab === x.id ? 'on' : '') + '">' + x.label + '</button>').join('') + '</div>' : '') + body + '</div>';
     const n = el.querySelector('#olIn'); if (n && draft) n.value = draft; const w = el.querySelector('#olWq'); if (w && wdraft) w.value = wdraft;
-    const log = el.querySelector('#olLog'); if (log) log.scrollTop = log.scrollHeight;
+    const log = el.querySelector('#olLog'); if (log && msgs.length) log.scrollTop = log.scrollHeight;
   }
 
   function chatHTML() {
     const chips = ['Write a friendly Discord welcome message', 'Explain what a Discord webhook is', 'Give me 5 ideas for a server event', 'Help me fix a webhook error'];
-    const log = msgs.length ? msgs.map((m, i) => '<div class="ol-m ' + m.role + '"><b>' + (m.role === 'user' ? 'You' : 'AI') + '</b><div>' + (busy && !m.content && i === msgs.length - 1 ? '<span class="ol-typing" aria-label="Thinking"><i></i><i></i><i></i></span><small class="ol-sm"> The first answer can take a while while the model loads.</small>' : fmt(m.content)) + '</div>' + (m.role === 'assistant' && m.content && !(busy && i === msgs.length - 1) ? '<span class="ol-mb"><button type="button" class="sbtn" data-ol="copy" data-i="' + i + '">Copy</button><button type="button" class="sbtn" data-ol="tobuilder" data-i="' + i + '">Use in builder</button>' + (i === msgs.length - 1 ? '<button type="button" class="sbtn" data-ol="regen">🔁 Regenerate</button>' + (speed ? '<small class="ol-sp">' + E(speed) + '</small>' : '') : '') + '</span>' : '') + '</div>').join('') : '<div class="ol-empty"><p>Ask anything. Try one of these:</p>' + '<button type="button" class="ol-chip pri" data-ol="chipb">✨ Improve the message in my builder</button>' + chips.map(c => '<button type="button" class="ol-chip" data-ol="chip" data-t="' + E(c) + '">' + E(c) + '</button>').join('') + '</div>';
+    const log = msgs.length ? msgs.map((m, i) => '<div class="ol-m ' + m.role + '"><span class="ol-av" aria-hidden="true">' + (m.role === 'user' ? '🙂' : '🤖') + '</span><div class="ol-bd"><b>' + (m.role === 'user' ? 'You' : 'AI') + '</b><div class="ol-tx">' + (busy && !m.content && i === msgs.length - 1 ? '<span class="ol-typing" aria-label="Thinking"><i></i><i></i><i></i></span><small class="ol-sm"> The first answer can take a while while the model loads.</small>' : fmt(m.content)) + '</div>' + (m.role === 'assistant' && m.content && !(busy && i === msgs.length - 1) ? '<span class="ol-mb"><button type="button" class="sbtn" data-ol="copy" data-i="' + i + '">Copy</button><button type="button" class="sbtn" data-ol="tobuilder" data-i="' + i + '">Use in builder</button>' + (i === msgs.length - 1 ? '<button type="button" class="sbtn" data-ol="regen">🔁 Regenerate</button>' + (speed ? '<small class="ol-sp">' + E(speed) + '</small>' : '') : '') + '</span>' : '') + '</div></div>').join('') : '<div class="ol-empty"><div class="ol-hero" aria-hidden="true">🤖</div><h3>How can I help?</h3><p>Ask a question, or start with one of these.</p><button type="button" class="ol-chip pri" data-ol="chipb">✨ Improve the message in my builder</button><div class="ol-chips">' + chips.map(c => '<button type="button" class="ol-chip" data-ol="chip" data-t="' + E(c) + '">' + E(c) + '</button>').join('') + '</div></div>';
     return '<div class="ol-log" id="olLog" aria-live="polite">' + log + '</div><div class="ol-in"><textarea id="olIn" rows="2" maxlength="4000" placeholder="Ask a question…  (Enter to send, Shift+Enter for a new line)" aria-label="Your question"></textarea>' +
-      (busy ? '<button type="button" class="btn" data-ol="stop">⏹ Stop</button>' : '<button type="button" class="btn btn-primary" data-ol="send">Send</button>') + '</div>' +
+      (busy ? '<button type="button" class="ol-send stop" data-ol="stop" aria-label="Stop">■</button>' : '<button type="button" class="ol-send" data-ol="send" aria-label="Send">↑</button>') + '</div>' +
       '<div class="ol-foot"><span><button type="button" class="sbtn" data-ol="new">🗑 New chat</button> <button type="button" class="sbtn" data-ol="export"' + (msgs.length ? '' : ' disabled') + '>⬇ Save chat as text</button></span><small>Small local models can make mistakes. Check anything important.</small></div>';
   }
 
@@ -160,7 +161,7 @@
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', all = '';
     for (;;) {
       const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true });
-      let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue; try { const j = JSON.parse(line); if (j.error) throw new Error(j.error); const t = j.message && j.message.content; if (t) { all += t; onTok(all); } if (j.done && j.eval_count && j.eval_duration) speed = (j.eval_count / (j.eval_duration / 1e9)).toFixed(1) + ' tokens per second'; } catch (e) { if (e.message && !/JSON/.test(e.message)) throw e; } }
+      let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue; try { const j = JSON.parse(line); if (j.error) throw new Error(j.error); const t = j.message && j.message.content; if (t) { all += t; if (onTok) onTok(all); } if (j.done && j.eval_count && j.eval_duration) speed = (j.eval_count / (j.eval_duration / 1e9)).toFixed(1) + ' tokens per second'; } catch (e) { if (e.message && !/JSON/.test(e.message)) throw e; } }
     }
     return all;
   }
@@ -171,7 +172,7 @@
     const idx = msgs.length - 1;
     const hist = [{ role: 'system', content: sysText() }].concat(msgs.slice(0, idx).slice(-20));
     try {
-      await stream(hist, all => { msgs[idx].content = all; const log = box() && box().querySelector('#olLog'); if (log) { const last = log.lastElementChild; if (last) last.querySelector('div').innerHTML = fmt(all); log.scrollTop = log.scrollHeight; } });
+      await stream(hist, all => { msgs[idx].content = all; const log = box() && box().querySelector('#olLog'); if (log) { const last = log.lastElementChild; if (last) { const tx = last.querySelector('.ol-tx'); if (tx) tx.innerHTML = fmt(all); } log.scrollTop = log.scrollHeight; } });
       if (!msgs[idx].content) msgs[idx].content = '(No answer came back. Try again or pick another model.)';
     } catch (e) {
       if (e.name === 'AbortError') { if (!msgs[idx].content) msgs[idx].content = '(Stopped.)'; }
@@ -209,7 +210,7 @@
     if (k === 'refresh') ping();
     else if (k === 'cfg') { const c = box().querySelector('#olCfg'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', String(!c.hidden)); }
     else if (k === 'apply') { const hh = box().querySelector('#olHost'); if (hh) cfg.host = hh.value.trim() || 'http://localhost:11434'; cfg.save = box().querySelector('#olSave').checked; const au = box().querySelector('#olAuto'); if (au) cfg.auto = au.checked; cfg.persona = box().querySelector('#olPersona').value; cfg.custom = box().querySelector('#olCust').value.slice(0, 600); cfg.temp = +box().querySelector('#olTemp').value; saveCfg(); saveChat(); if (isB()) paint(); else ping(); }
-    else if (k === 'tab-chat' || k === 'tab-write') { tab = k === 'tab-chat' ? 'chat' : 'write'; paint(); }
+    else if (k.indexOf('tab-') === 0) { tab = k.slice(4); paint(); }
     else if (k === 'send') { const n = box().querySelector('#olIn'); const v = n.value; n.value = ''; send(v); }
     else if (k === 'chip') send(b.dataset.t);
     else if (k === 'chipb') { const g = id => ((document.querySelector(id) || {}).value || '').trim(); const t = g('#eTitle'), d = g('#eDesc'), m = g('#message'); if (!t && !d && !m) { say('Your builder is empty. Write something there first.', 'info'); return; } send('Improve this Discord message. Keep the meaning, make it clearer and friendlier, and keep Discord formatting. Reply with the improved text only.\n\n' + (m ? 'Message: ' + m.slice(0, 1500) + '\n' : '') + (t ? 'Title: ' + t.slice(0, 250) + '\n' : '') + (d ? 'Description: ' + d.slice(0, 2500) : '')); }
@@ -242,5 +243,18 @@
   if (typeof prev === 'function') window.showView = function (n) { const r = prev.apply(this, arguments); try { if (n === 'ollama') open(); } catch (e) { console.error('Ollama view', e); } return r; };
   try { if (typeof COMMANDS !== 'undefined' && !COMMANDS.some(c => c.name === 'Ask Ollama')) COMMANDS.push({ name: 'Ask AI', run: () => showView('ollama') }, { name: 'Ask Ollama', run: () => showView('ollama') }, { name: 'Write a message with Ollama', run: () => { tab = 'write'; showView('ollama'); } }); } catch (e) { /* ignore */ }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ollama-write]'); if (b) { e.preventDefault(); tab = 'write'; showView('ollama'); } });
-  window.RexOllama = { biStart, open, ping, state: () => ({ cfg, online, models, tab, bi }), parseDraft };
+  /* small API for other Rex modules (V14.8.0): ensure() makes sure an engine is ready, ask() runs one prompt and returns the text */
+  async function ensure() {
+    if (isB()) { if (bi.status === 'ready') return true; if (bi.status === 'idle' && cfg.bready === cfg.bmodel && gpuOk()) { say('Starting the AI…', 'info'); await biStart(); if (bi.status === 'ready') return true; } }
+    else { if (online !== true) await ping(); if (online && cfg.model) return true; }
+    say('Start the AI first on the Ask AI page.', 'info'); try { showView('ollama'); } catch (e) { /* ignore */ } return false;
+  }
+  async function ask(messages, opts) {
+    if (busy) throw new Error('The AI is busy with another answer. Wait a moment and try again.');
+    busy = true;
+    try { return String(await stream(messages, null, opts || {}) || ''); }
+    catch (e) { throw new Error(/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'Lost the connection to Ollama. Is it still running?' : e.message); }
+    finally { busy = false; ctrl = null; }
+  }
+  window.RexOllama = { ensure, ask, fmt, addTab: t => { if (t && t.id && !EXT.some(x => x.id === t.id)) EXT.push(t); }, repaint: paint, setTab: id => { tab = id; paint(); }, biStart, open, ping, state: () => ({ cfg, online, models, tab, bi }), parseDraft };
 })();

@@ -64,7 +64,7 @@
     return '<details class="up-card up-fold" data-k="hist"' + (OPEN.hist ? ' open' : '') + '><summary><span aria-hidden="true">🕘</span><div><b>Release history</b><small>Tap a version to see what changed.</small></div><i class="up-chev" aria-hidden="true">▾</i></summary><ol class="up-line">' + rows + '</ol></details>';
   }
   const SK = 'rex1403_updstyle';
-  const style = () => { try { return localStorage.getItem(SK) === 'classic' ? 'classic' : 'apple'; } catch (e) { return 'apple'; } };
+  const style = () => { try { const v = localStorage.getItem(SK); return v === 'classic' || v === 'apple' ? v : 'rex'; } catch (e) { return 'rex'; } };
   const setStyle = v => { try { localStorage.setItem(SK, v); } catch (e) { /* ignore */ } draw(); };
   function appleHTML() {
     const host = card(), s = st(), k = s.status, av = !!s.available, ver = window.APP_VERSION || s.running || '';
@@ -83,6 +83,27 @@
       '<p class="apl-foot">Automatic Updates only look for new versions. You always choose when to install, and you can go back.</p>' +
       (notes ? '<h3 class="apl-h">' + (av ? 'What’s New in v' + E(s.latest) : 'Latest Changes · v' + E(ver)) + '</h3><div class="apl-group"><ul class="apl-notes">' + notes + '</ul></div>' : '') + '</div>';
   }
+  function rexHTML() {
+    const host = card(), s = st(), k = s.status, av = !!s.available, ver = window.APP_VERSION || s.running || '';
+    const chk = id => { const e = host && host.querySelector('#' + id); return !!(e && e.checked); };
+    let nm = ''; try { nm = window.RexOS && RexOS.shownNum ? 'RexOS ' + RexOS.shownNum() : ''; } catch (e) { /* ignore */ }
+    const tone = av ? 'warn' : k === 'checking' ? 'wait' : k === 'failed' ? 'bad' : k === 'ok' ? 'good' : 'idle';
+    const head = av ? 'Update available' : k === 'checking' ? 'Checking…' : k === 'failed' ? 'Could not check' : k === 'ok' ? 'You are up to date' : 'Ready to check';
+    const sub = av ? 'Version ' + E(s.latest) + ' is ready to install.' : k === 'failed' ? 'Check your internet and try again.' : k === 'ok' ? 'Project Rex Center is the newest version.' : k === 'checking' ? 'Looking for a new version.' : 'Press the button to look for a new version.';
+    let rel = null; try { rel = window.RexLogParts.CHANGELOG.find(r => r.version === (av ? s.latest : ver)); } catch (e) { /* ignore */ }
+    const notes = rel && rel.items ? rel.items.filter(i => i && i.text).slice(0, 3).map(i => '<li>' + E(i.text.length > 120 ? i.text.slice(0, 119).replace(/\s+\S*$/, '') + '…' : i.text) + '</li>').join('') : '';
+    const sw = (id, on, t, d) => '<label class="rxu-sw"><span><b>' + t + '</b><small>' + d + '</small></span><input type="checkbox" role="switch" data-apl="' + id + '"' + (on ? ' checked' : '') + '><i aria-hidden="true"></i></label>';
+    return '<div class="rxu"><div class="rxu-hero ' + tone + '"><div class="rxu-top"><img src="icons/rex-mascot.svg" alt="" onerror="this.onerror=null;this.src=\'icons/icon-192.png\'"><div><b>Project Rex Center</b><span class="rxu-chip">v' + E(ver) + (nm ? ' · ' + E(nm) : '') + '</span></div></div>' +
+      '<div class="rxu-state"><i class="rxu-dot" aria-hidden="true"></i><div><h3>' + head + '</h3><p>' + sub + '</p></div></div>' +
+      (k === 'checking' ? '<div class="rxu-prog" aria-hidden="true"></div>' : '') +
+      '<div class="rxu-act">' + (av ? '<button type="button" class="rxu-btn" data-apl="install"' + (s.busy ? ' disabled' : '') + '>⬇ Install v' + E(s.latest) + '</button><button type="button" class="rxu-ghost" data-apl="check"' + (k === 'checking' ? ' disabled' : '') + '>Check again</button>' : '<button type="button" class="rxu-btn" data-apl="check"' + (k === 'checking' ? ' disabled' : '') + '>' + (k === 'checking' ? '⏳ Checking…' : '🔄 Check for updates') + '</button>') + '<small>Last checked: ' + E(ago(s.okAt)) + '</small></div>' +
+      (notes ? '<div class="rxu-notes"><b>' + (av ? 'What is new' : 'Latest changes') + '</b><ul>' + notes + '</ul></div>' : '') + '</div>' +
+      '<div class="rxu-sws">' + sw('auto', chk('s_auto'), 'Automatic checks', 'Look for updates in the background. Never installs by itself.') + sw('rp', chk('s_rp'), 'Restore point', 'Save a copy of your data before installing.') + '</div></div>';
+  }
+  function styleSwitch() {
+    const v = style();
+    return '<div class="rxu-style" role="radiogroup" aria-label="Update page layout"><small>Layout</small>' + [['rex', 'Rex'], ['apple', 'Apple'], ['classic', 'Classic']].map(x => '<button type="button" role="radio" aria-checked="' + (v === x[0]) + '" class="' + (v === x[0] ? 'on' : '') + '" data-apl="style" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+  }
   function barHTML() {
     const s = st(), chk = s.status === 'checking';
     return '<div class="upx-bar' + (chk ? ' busy' : '') + '"><button type="button" class="btn btn-primary" data-upx="check"' + (chk ? ' disabled' : '') + '>' + (chk ? '⏳ Checking…' : '🔄 Check for updates') + '</button><small>Last checked: ' + E(ago(s.okAt)) + '</small>' + (chk ? '<span class="upx-prog" aria-hidden="true"></span>' : '') + '</div>';
@@ -95,8 +116,8 @@
       let box = document.getElementById('upPlus');
       const focused = document.activeElement && document.activeElement.id === 'upQ', pos = focused ? document.activeElement.selectionStart : 0;
       if (!box || !box.isConnected) { box = document.createElement('div'); box.id = 'upPlus'; const hero = host.querySelector('.ucs-hero'); if (hero) hero.insertAdjacentElement('afterend', box); else host.appendChild(box); }
-      const ap = style() === 'apple'; host.classList.toggle('ucs-apple', ap);
-      box.innerHTML = (ap ? appleHTML() : '') + nextHTML() + readyHTML() + histHTML() + searchHTML() + '<p class="apl-sw-style"><button type="button" class="sbtn" data-apl="style">' + (ap ? 'Use the classic update layout' : 'Use the Apple-style update layout') + '</button></p>';
+      const sv = style(); host.classList.toggle('ucs-apple', sv === 'apple'); host.classList.toggle('ucs-rex', sv === 'rex');
+      box.innerHTML = (sv === 'apple' ? appleHTML() : sv === 'rex' ? rexHTML() : '') + nextHTML() + readyHTML() + histHTML() + searchHTML() + styleSwitch();
       const tx = style() === 'classic' && host.querySelector('.ucs-hero .ucs-tx'); if (tx) { const old = tx.querySelector('.upx-bar'); if (old) old.remove(); tx.insertAdjacentHTML('beforeend', barHTML()); }
       if (!box.dataset.w) { box.dataset.w = 1; box.addEventListener('toggle', e => { const d = e.target, k = d.dataset && d.dataset.k; if (!k) return; if (/^v\d/.test(k)) OPEN.v[k.slice(1)] = d.open; else OPEN[k] = d.open; }, true); }
       const inp = box.querySelector('#upQ'); if (inp) { inp.oninput = () => { q = inp.value.trim(); draw(); }; if (focused) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } }
@@ -107,7 +128,7 @@
 
   document.addEventListener('click', e => {
     const A = e.target.closest && e.target.closest('#upPlus [data-apl]');
-    if (A && A.type !== 'checkbox') { const k = A.dataset.apl, h = card(); if (k === 'check') { try { RexUpd.check(true); } catch (er) { /* ignore */ } } else if (k === 'install') { const b = h && h.querySelector('#ucInstall'); if (b) b.click(); } else if (k === 'style') setStyle(style() === 'apple' ? 'classic' : 'apple'); return; }
+    if (A && A.type !== 'checkbox') { const k = A.dataset.apl, h = card(); if (k === 'check') { try { RexUpd.check(true); } catch (er) { /* ignore */ } } else if (k === 'install') { const b = h && h.querySelector('#ucInstall'); if (b) b.click(); } else if (k === 'style') setStyle(A.dataset.v || 'rex'); return; }
     const c = e.target.closest && e.target.closest('[data-upx=check]'); if (c) { try { RexUpd.check(true); } catch (er) { /* ignore */ } return; }
     const b = e.target.closest && e.target.closest('#upPlus [data-up]'); if (!b) return;
     if (b.dataset.up === 'backup') { if (busy) return; busy = true; draw(); setTimeout(() => { try { RexV110.silentBackup('Before update · ' + new Date().toLocaleString()); toast('Backup saved in this browser.', 'success'); } catch (er) { toast('Backup failed. Storage may be full.', 'error'); } busy = false; draw(); }, 50); }

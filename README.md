@@ -2,7 +2,13 @@
 
 Project Rex Center is a local-only Discord webhook dashboard with a holiday center, developer clock, Rex Studio project workspace, restore points, and an update log. All data stays in your browser (`localStorage`); there is no server and no account.
 
-**Current version: V14.7.0**
+**Current version: V14.9.0**
+
+### V14.9.0: New update area
+A Rex-style update page (hero card, clear status, big Check/Install button, switches) that matches the new Ask AI look. Apple and Classic layouts are still available from a switch at the bottom.
+
+### V14.8.0: AI tools
+Rex helper, builder fix-it buttons (spelling, shorter, translate...), say-it-in-words scheduling, server text helpers and Christmas fun (gift ideas into the Gift List, Secret Santa notes, story scenes). Uses the same free local AI as Ask AI; results are always reviewed before use.
 
 ### V14.7.0: Ask AI polish
 Built-in AI auto-starts once downloaded, an "Improve the message in my builder" shortcut, tidier answers, Discord character counters, and a crash guard so a phone that runs out of memory does not crash-loop (safe model, no auto-start).

@@ -212,6 +212,27 @@
 
     const CHANGELOG = [
         {
+            version: '14.9.0', date: 'Dec 5, 2026', time: '', icon: '🔄', size: 'small',
+            summary: 'A new look for the update area, matching the new Ask AI page.',
+            items: [
+                { type: 'improve', text: 'New Rex-style update area: one hero card with your version, a clear status (up to date, update available, checking), a big Check for updates or Install button, what is new in the update, and soft switches for automatic checks and the restore point.' },
+                { type: 'improve', text: 'Pick your layout at the bottom of the update page: Rex, Apple or Classic. Your choice is remembered on this device.' }
+            ]
+        },
+        {
+            version: '14.8.0', date: 'Dec 5, 2026', time: '', icon: '🧰', size: 'medium',
+            summary: 'AI tools: a Rex helper, fix-it buttons in the builder, say-it-in-words scheduling, server text helpers and Christmas fun. All free and on your device.',
+            items: [
+                { type: 'feature', text: 'Rex helper tab: ask how to do something and get a short answer with a button that opens the right page. Also explains your latest saved errors in plain words.' },
+                { type: 'feature', text: 'Fix-it buttons in the Webhook Builder: under Content, Title and Description pick Fix spelling, Shorter, Longer, More fun, More formal, Add emojis or Translate, then Apply. An Undo button brings the old text back.' },
+                { type: 'feature', text: 'Say it in words when scheduling: type Friday at 8 PM, tomorrow 9am or in 2 hours and the date and time fill in. Rex reads common phrases itself; the AI is only a backup.' },
+                { type: 'feature', text: 'Server helpers tab: rules, welcome message, FAQ, event announcement, poll, role descriptions and giveaway, each ready to copy or open in the builder.' },
+                { type: 'feature', text: 'Fun tab: gift ideas you can add to your Gift List in one tap, Secret Santa notes, and short story scenes.' },
+                { type: 'improve', text: 'Ask AI has a new look: chat bubbles with avatars, a friendlier start screen, a rounded message box with a round send button, pill-style tabs and engine switch, and a cleaner layout on phones.' },
+                { type: 'improve', text: 'The AI only runs when you press a button, always shows the result for you to review, and works with both the Built-in and Ollama engines.' }
+            ]
+        },
+        {
             version: '14.7.0', date: 'Dec 3, 2026', time: '', icon: '🛠️', size: 'small',
             summary: 'Ask AI polish and a fix so the built-in AI no longer crash-loops on phones.',
             items: [
