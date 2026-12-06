@@ -1,18 +1,17 @@
 {
-  "version": "14.10.1",
+  "version": "14.10.2",
   "date": "Dec 5, 2026",
-  "summary": "The Island now tells you about updates and shows every time the AI answers.",
-  "notes": "Update available now shows in the Island (with Open and Later buttons) instead of the big card on the Home page. Turn the Island off and the Home card comes back.",
+  "summary": "Safer AI answers on phones.",
+  "notes": "On phones the AI now keeps answers shorter, remembers fewer old messages, redraws less while it types and clears its working memory when it finishes. This is aimed at the phone crash after an answer.",
   "changes": [
-    "Update available now shows in the Island (with Open and Later buttons) instead of the big card on the Home page. Turn the Island off and the Home card comes back.",
-    "The Island now shows \"AI is thinking\" for every chat answer and every message the AI writes."
+    "On phones the AI now keeps answers shorter, remembers fewer old messages, redraws less while it types and clears its working memory when it finishes. This is aimed at the phone crash after an answer."
   ],
   "names": {
     "computer": "RexOS",
     "phone": "RexOS"
   },
   "size": "small",
-  "build": "f1ea5fddffdb50ed",
+  "build": "1d1a9aa36b014aca",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -102,6 +101,17 @@
     "icons/insider/rexos29-aurora.jpg"
   ],
   "history": [
+    {
+      "version": "14.10.2",
+      "date": "Dec 5, 2026",
+      "summary": "Safer AI answers on phones.",
+      "items": [
+        {
+          "type": "fix",
+          "text": "On phones the AI now keeps answers shorter, remembers fewer old messages, redraws less while it types and clears its working memory when it finishes. This is aimed at the phone crash after an answer."
+        }
+      ]
+    },
     {
       "version": "14.10.1",
       "date": "Dec 5, 2026",

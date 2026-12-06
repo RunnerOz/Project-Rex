@@ -152,9 +152,9 @@
     if (isB()) {
       const eng = bi.engine; if (!eng) throw new Error('The built-in AI is not started yet.');
       ctrl = { abort() { try { eng.interruptGenerate(); } catch (e) { /* ignore */ } } }; speed = '';
-      const it = await eng.chat.completions.create({ messages, stream: true, temperature: (opts && opts.temp != null) ? opts.temp : cfg.temp, stream_options: { include_usage: true } });
+      const it = await eng.chat.completions.create(Object.assign({ messages, stream: true, temperature: (opts && opts.temp != null) ? opts.temp : cfg.temp, stream_options: { include_usage: true } }, phone ? { max_tokens: 450 } : {}));
       tryOn(); let all = ''; for await (const ch of it) { const t = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (t) { all += t; if (onTok) onTok(all); } const x = ch.usage && ch.usage.extra; if (x && x.decode_tokens_per_s) speed = x.decode_tokens_per_s.toFixed(1) + ' tokens per second'; }
-      tryOff(); return all;
+      tryOff(); if (phone) { try { await eng.resetChat(); } catch (e) { /* ignore */ } } return all;
     }
     ctrl = new AbortController();
     const body = Object.assign({ model: cfg.model, messages, stream: !(opts && opts.json), options: { temperature: (opts && opts.temp != null) ? opts.temp : cfg.temp } }, opts && opts.json ? { format: 'json' } : {});
@@ -174,10 +174,10 @@
     text = String(text || '').trim(); if (!text || busy || !canRun()) return;
     msgs.push({ role: 'user', content: text }); msgs.push({ role: 'assistant', content: '' }); busy = true; saveChat(); paint();
     const idx = msgs.length - 1;
-    const hist = [{ role: 'system', content: sysText() }].concat(msgs.slice(0, idx).slice(-20));
+    const hist = [{ role: 'system', content: sysText() }].concat(msgs.slice(0, idx).slice(phone ? -6 : -20));
     try {
-      await stream(hist, all => { msgs[idx].content = all; const log = box() && box().querySelector('#olLog'); if (log) { const last = log.lastElementChild; if (last) { const tx = last.querySelector('.ol-tx'); if (tx) tx.innerHTML = fmt(all); } log.scrollTop = log.scrollHeight; } });
-      if (!msgs[idx].content) msgs[idx].content = '(No answer came back. Try again or pick another model.)';
+      let lastP = 0; await stream(hist, all => { msgs[idx].content = all; if (phone && Date.now() - lastP < 160) return; lastP = Date.now(); const log = box() && box().querySelector('#olLog'); if (log) { const last = log.lastElementChild; if (last) { const tx = last.querySelector('.ol-tx'); if (tx) tx.innerHTML = fmt(all); } log.scrollTop = log.scrollHeight; } });
+      if (!msgs[idx].content) msgs[idx].content = '(No answer came back. Try again or pick another model.)'; if (phone) await new Promise(r => setTimeout(r, 200));
     } catch (e) {
       if (e.name === 'AbortError') { if (!msgs[idx].content) msgs[idx].content = '(Stopped.)'; }
       else { msgs[idx].content = (msgs[idx].content ? msgs[idx].content + '\n\n' : '') + '⚠️ ' + (/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'Lost the connection to Ollama. Is it still running?' : e.message); }

@@ -212,6 +212,13 @@
 
     const CHANGELOG = [
         {
+            version: '14.10.2', date: 'Dec 5, 2026', time: '', icon: '🛠️', size: 'small',
+            summary: 'Safer AI answers on phones.',
+            items: [
+                { type: 'fix', text: 'On phones the AI now keeps answers shorter, remembers fewer old messages, redraws less while it types and clears its working memory when it finishes. This is aimed at the phone crash after an answer.' }
+            ]
+        },
+        {
             version: '14.10.1', date: 'Dec 5, 2026', time: '', icon: '🏝️', size: 'small',
             summary: 'The Island now tells you about updates and shows every time the AI answers.',
             items: [
