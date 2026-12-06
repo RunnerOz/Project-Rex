@@ -1,17 +1,21 @@
 {
-  "version": "14.10.2",
+  "version": "14.11.0",
   "date": "Dec 5, 2026",
-  "summary": "Safer AI answers on phones.",
-  "notes": "On phones the AI now keeps answers shorter, remembers fewer old messages, redraws less while it types and clears its working memory when it finishes. This is aimed at the phone crash after an answer.",
+  "summary": "More for the Island: scheduled countdown, problem alerts, quick actions and queue controls.",
+  "notes": "Scheduled message countdown: the last 30 minutes before a scheduled send show in the Island with Send now and Cancel buttons.",
   "changes": [
-    "On phones the AI now keeps answers shorter, remembers fewer old messages, redraws less while it types and clears its working memory when it finishes. This is aimed at the phone crash after an answer."
+    "Scheduled message countdown: the last 30 minutes before a scheduled send show in the Island with Send now and Cancel buttons.",
+    "Problem alerts: when a send fails the Island warns you and opens the webhook Tester with that webhook ready.",
+    "Quick actions pill (optional): a small Rex pill that opens to New message, Queue, Ask AI and Toolbox.",
+    "Queue controls in the Island: Pause or Resume, Skip next and Stop. When the queue ends with failures you can tap Retry failed.",
+    "New switches for each of these in Toolbox, Island."
   ],
   "names": {
     "computer": "RexOS",
     "phone": "RexOS"
   },
-  "size": "small",
-  "build": "1d1a9aa36b014aca",
+  "size": "medium",
+  "build": "c88a8a8975ac8ac2",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -101,6 +105,33 @@
     "icons/insider/rexos29-aurora.jpg"
   ],
   "history": [
+    {
+      "version": "14.11.0",
+      "date": "Dec 5, 2026",
+      "summary": "More for the Island: scheduled countdown, problem alerts, quick actions and queue controls.",
+      "items": [
+        {
+          "type": "feature",
+          "text": "Scheduled message countdown: the last 30 minutes before a scheduled send show in the Island with Send now and Cancel buttons."
+        },
+        {
+          "type": "feature",
+          "text": "Problem alerts: when a send fails the Island warns you and opens the webhook Tester with that webhook ready."
+        },
+        {
+          "type": "feature",
+          "text": "Quick actions pill (optional): a small Rex pill that opens to New message, Queue, Ask AI and Toolbox."
+        },
+        {
+          "type": "improve",
+          "text": "Queue controls in the Island: Pause or Resume, Skip next and Stop. When the queue ends with failures you can tap Retry failed."
+        },
+        {
+          "type": "improve",
+          "text": "New switches for each of these in Toolbox, Island."
+        }
+      ]
+    },
     {
       "version": "14.10.2",
       "date": "Dec 5, 2026",

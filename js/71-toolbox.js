@@ -39,7 +39,7 @@
     const sel = $('tbWh'); const wh = whs().find(w => w.id === (sel && sel.value)); if (!wh) { say('Pick a webhook first', 'error'); return; }
     tst.busy = true; tst.res = null; paint();
     try { if (window.RexIsland) RexIsland.show({ id: 'tb', icon: '🔌', title: 'Testing webhook', spin: true }); tst.res = await testHook(wh, sendMsg); }
-    finally { tst.busy = false; if (window.RexIsland) { const bad = tst.res && tst.res.steps.some(s => s[0] === 'bad'); RexIsland.done('tb', { icon: bad ? '⚠️' : '✓', title: bad ? 'Webhook problem' : 'Webhook looks good', tone: bad ? 'bad' : 'good', ttl: 3200 }); } paint(); }
+    finally { tst.busy = false; if (window.RexIsland) { const bad = tst.res && tst.res.steps.some(s => s[0] === 'bad'); RexIsland.done('tb', { icon: bad ? '⚠️' : '✓', title: bad ? 'Webhook problem' : 'Webhook looks good', sub: bad ? 'See the details on this page' : '', tone: bad ? 'bad' : 'good', ttl: bad ? 6000 : 3200 }); } paint(); }
   }
   function testerHTML() {
     const list = whs(), cur = tst.sel || (list[0] && list[0].id);
@@ -82,6 +82,8 @@
     } catch (e) { /* ignore */ }
   }
   function isel() { return queue.items.filter(i => i.status === 'wait'); }
+  function qActs() { return [{ label: run.paused ? 'Resume' : 'Pause', close: false, run: () => { run.paused = !run.paused; if (window.RexIsland) RexIsland.update('queue', { actions: qActs(), sub: run.paused ? 'Paused' : 'Going on' }); paint(); } }, { label: 'Skip next', close: false, run: () => { const n = isel()[1]; if (n) { queue.items.splice(queue.items.indexOf(n), 1); sq(); paint(); say('Skipped one', 'info'); } else say('Nothing else to skip', 'info'); } }, { label: 'Stop', end: true, run: () => { run.on = false; run.paused = false; } }]; }
+  function retryFailed() { queue.items.forEach(i => { if (i.status === 'fail') { i.status = 'wait'; i.err = ''; } }); sq(); paint(); start(); }
   async function start() {
     if (run.on) return; if (!isel().length) { say('Nothing waiting in the queue', 'info'); return; }
     if (state.settings.confirmBeforeSend && !confirm('Send ' + isel().length + ' queued message(s)?')) return;
@@ -89,14 +91,14 @@
     while (run.on) {
       if (run.paused) { await sleep(300); continue; }
       const it = isel()[0]; if (!it) break;
-      n++; if (window.RexIsland) RexIsland.show({ id: 'queue', icon: '📤', title: 'Queue ' + n + '/' + total, sub: it.label, progress: (n - 1) / total, short: false, prio: 2, actions: [{ label: 'Pause', run: () => { run.paused = !run.paused; }, close: false }, { label: 'Stop', end: true, run: () => { run.on = false; } }] });
+      n++; if (window.RexIsland) RexIsland.show({ id: 'queue', icon: '📤', title: 'Queue ' + n + '/' + total, sub: it.label, progress: (n - 1) / total, short: false, prio: 2, actions: qActs() });
       await sendOne(it); sq(); paint();
       if (!run.on) break;
       if (isel().length) { for (let s = queue.delay; s > 0 && run.on; s--) { run.cd = s; paint(); if (window.RexIsland) RexIsland.update('queue', { sub: 'Next in ' + s + 's', progress: n / total }); while (run.paused && run.on) await sleep(300); await sleep(1000); } run.cd = 0; }
     }
     const ok = queue.items.filter(i => i.status === 'ok').length, bad = queue.items.filter(i => i.status === 'fail').length;
     const wasOn = run.on; run.on = false; run.paused = false; run.cd = 0;
-    if (window.RexIsland) RexIsland.done('queue', { icon: bad ? '⚠️' : '✓', title: wasOn ? 'Queue finished' : 'Queue stopped', sub: ok + ' sent' + (bad ? ', ' + bad + ' failed' : ''), tone: bad ? 'warn' : 'good', ttl: 4000 });
+    if (window.RexIsland) RexIsland.done('queue', { icon: bad ? '⚠️' : '✓', title: wasOn ? 'Queue finished' : 'Queue stopped', sub: ok + ' sent' + (bad ? ', ' + bad + ' failed' : ''), tone: bad ? 'warn' : 'good', ttl: bad ? 12000 : 4000, actions: bad ? [{ label: 'Retry failed', end: true, run: retryFailed }, { label: 'Dismiss', end: true }] : [] });
     say(wasOn ? 'Queue finished: ' + ok + ' sent' + (bad ? ', ' + bad + ' failed' : '') : 'Queue stopped', bad ? 'error' : 'success'); paint();
   }
   function queueHTML() {
@@ -153,7 +155,7 @@
     const I = window.RexIsland; if (!I) return '<div class="tb-card"><p>The Island is not loaded.</p></div>'; const c = I.cfg();
     const sw = (k, t, d) => '<label class="tb-sw"><span><b>' + t + '</b><small>' + d + '</small></span><input type="checkbox" data-tb="isw" data-k="' + k + '"' + (c[k] ? ' checked' : '') + '><i></i></label>';
     return '<div class="tb-card"><h3>Rex Island</h3><p>A little pill at the top of your phone that shows what Rex is doing. It is made inside the app: websites cannot use the real iPhone Dynamic Island. Tap the pill to open it, swipe it sideways to switch.</p>' +
-      sw('on', 'Show the Island', 'Master switch') + sw('desktop', 'Also on computer', 'Off = phone only') + sw('send', 'Sending', 'Shows while a message goes out') + sw('upd', 'Updates', 'Checking and update available') + sw('ai', 'AI', 'Shows when the AI is thinking') + sw('xmas', 'Christmas countdown', 'Only in December') + '</div>' +
+      sw('on', 'Show the Island', 'Master switch') + sw('desktop', 'Also on computer', 'Off = phone only') + sw('send', 'Sending', 'Shows while a message goes out') + sw('upd', 'Updates', 'Checking and update available') + sw('ai', 'AI', 'Shows when the AI is thinking') + sw('xmas', 'Christmas countdown', 'Only in December') + sw('sched', 'Scheduled message countdown', 'Shows the last 30 minutes before a scheduled send') + sw('warn', 'Problem alerts', 'Warns when a send fails and offers the Tester') + sw('rest', 'Quick actions pill', 'Keep a small Rex pill on screen with shortcut buttons') + '</div>' +
       '<div class="tb-card"><h3>Try it</h3><div class="tb-chips">' + I.demos.map(d => '<button class="tb-chip" data-tb="demo" data-v="' + d + '"><b>' + d + '</b></button>').join('') + '</div></div>' +
       '<div class="tb-card"><h3>Focus timer</h3><div class="tb-row"><select id="tbTm" class="tb-sel sm">' + [1, 5, 10, 25, 45].map(m => '<option value="' + m + '"' + (m === 5 ? ' selected' : '') + '>' + m + ' min</option>').join('') + '</select><button class="tb-btn" data-tb="timer">Start timer</button><button class="tb-btn ghost" data-tb="timerstop">Stop</button></div></div>';
   }
@@ -192,7 +194,7 @@
   function onInput(e) { if (e.target.id === 'tbEq') { emo.q = e.target.value; paint(); } }
   function open(opts) {
     const el = box(); if (!el) return; if (!wired) { wired = true; el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('input', onInput); }
-    if (opts && opts.tab) tab = opts.tab; if (opts && opts.target) target = opts.target; queue.items.forEach(i => { if (i.status === 'sending') i.status = 'wait'; }); paint();
+    if (opts && opts.tab) tab = opts.tab; if (opts && opts.whId) { tst.sel = opts.whId; tst.res = null; } if (opts && opts.target) target = opts.target; queue.items.forEach(i => { if (i.status === 'sending') i.status = 'wait'; }); paint();
   }
   try { if (typeof views === 'object') views.toolbox = ['Toolbox', 'Tester, queue, variables, emoji and the phone Island']; } catch (e) { /* ignore */ }
   const prev = window.showView;
@@ -200,5 +202,5 @@
   try { if (typeof COMMANDS !== 'undefined') COMMANDS.push({ name: 'Open Toolbox', run: () => showView('toolbox') }, { name: 'Send queue', run: () => { tab = 'queue'; showView('toolbox'); } }, { name: 'Test a webhook', run: () => { tab = 'tester'; showView('toolbox'); } }, { name: 'Emoji and Discord time', run: () => { tab = 'discord'; showView('toolbox'); } }); } catch (e) { /* ignore */ }
   document.addEventListener('focusin', e => { const t = e.target; if (t && (t.id === 'message' || t.id === 'eTitle' || t.id === 'eDesc')) target = '#' + t.id; });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rex-emoji]'); if (b) { e.preventDefault(); tab = 'discord'; showView('toolbox'); } });
-  window.RexToolbox = { open, addToQueue, testHook, state: () => ({ tab, queue, run }), start };
+  window.RexToolbox = { retryFailed, open, addToQueue, testHook, state: () => ({ tab, queue, run }), start };
 })();

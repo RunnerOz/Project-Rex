@@ -5,7 +5,7 @@
   const KEY = 'rex1410_island';
   const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } };
-  const cfg = Object.assign({ on: true, desktop: false, send: true, upd: true, ai: true, xmas: true }, jget(KEY, {}));
+  const cfg = Object.assign({ on: true, desktop: false, send: true, upd: true, ai: true, xmas: true, sched: true, warn: true, rest: false }, jget(KEY, {}));
   const save = () => jset(KEY, cfg);
   const isPhone = () => window.matchMedia && matchMedia('(max-width:760px)').matches;
   const allowed = () => cfg.on && (isPhone() || cfg.desktop);
@@ -23,7 +23,7 @@
     el.addEventListener('click', e => {
       e._rxiIn = true; if (el._sw && Date.now() - el._sw < 400) return;
       const a = e.target.closest('[data-rxi-act]');
-      if (a) { e.stopPropagation(); const cur = acts[idx]; const f = cur && cur.actions && cur.actions[+a.dataset.rxiAct]; if (f && f.run) { try { f.run(cur); } catch (er) { console.error(er); } } if (!f || f.close !== false) { if (cur && f && f.end) end(cur.id); } paint(); return; }
+      if (a) { e.stopPropagation(); const cur = acts[idx]; const f = cur && cur.actions && cur.actions[+a.dataset.rxiAct]; if (f && f.run) { try { f.run(cur); } catch (er) { console.error(er); } } if (!f || f.close !== false) { if (cur && f && f.end) end(cur.id); expanded = false; } paint(); return; }
       const cur = acts[idx]; if (!cur) return;
       if (!expanded && cur.onTap && !(cur.actions && cur.actions.length)) { try { cur.onTap(cur); } catch (er) { console.error(er); } }
       expanded = !expanded; paint();
@@ -47,7 +47,7 @@
   function find(id) { return acts.findIndex(x => x.id === id); }
   function show(o) {
     if (!o || !o.id) return null; o = Object.assign({ tone: 'info', prio: 0 }, o);
-    const i = find(o.id); if (i >= 0) acts[i] = Object.assign(acts[i], o); else { acts.push(o); acts.sort((a, b) => (b.prio || 0) - (a.prio || 0)); idx = Math.max(0, acts.findIndex(x => x.id === o.id)); }
+    const curId = acts[idx] && acts[idx].id, i = find(o.id); if (i >= 0) acts[i] = Object.assign(acts[i], o); else { acts.push(o); acts.sort((a, b) => (b.prio || 0) - (a.prio || 0)); const cp = curId ? (acts.find(x => x.id === curId).prio || 0) : -999; idx = Math.max(0, acts.findIndex(x => x.id === ((o.prio || 0) >= cp ? o.id : curId))); }
     clearTimeout(timers[o.id]); if (o.ttl) timers[o.id] = setTimeout(() => end(o.id), o.ttl);
     if (el) el.classList.remove('pop'); paint(); if (el) { void el.offsetWidth; el.classList.add('pop'); } return o.id;
   }
@@ -77,7 +77,7 @@
       let r; try { r = await orig.apply(this, arguments); } finally {
         const W2 = (typeof ws === 'function') ? ws() : null;
         if (W2 && W2.sent > s0) done('send', { icon: '✓', title: 'Sent', sub: 'Message delivered', ttl: 2200 });
-        else if (W2 && W2.failed > f0) done('send', { icon: '⚠️', title: 'Send failed', sub: 'Check the toast for why', tone: 'bad', ttl: 4200 });
+        else if (W2 && W2.failed > f0) { end('send'); if (cfg.warn) { let id = ''; try { id = getWH().id; } catch (e) { /* ignore */ } problem('Send failed', 'Is the webhook still good? Test it.', id); } else done('send', { icon: '⚠️', title: 'Send failed', tone: 'bad', ttl: 4200 }); }
         else end('send');
       } return r;
     }; wrapped._rxi = 1; window.sendWebhook = wrapped;
@@ -106,6 +106,28 @@
       if (find('upd-new') < 0) show({ id: 'upd-new', icon: '⬆️', title: 'Update available', sub: 'Rex v' + st.latest + ' is ready. Nothing installs until you choose.', tone: 'good', prio: 4, actions: [{ label: 'Open', end: true, run: () => { try { U.open(); } catch (e) { /* ignore */ } } }, { label: 'Later', end: true, run: () => { updLater = true; try { U.remindLater(4 * 3600000); } catch (e) { /* ignore */ } } }] });
     } else end('upd-new');
   }
+
+  /* V14.11.0: scheduled countdown, problem alerts, quick actions */
+  function schedSync() {
+    if (!cfg.sched) { end('sched'); return; }
+    let W = null; try { W = ws(); } catch (e) { return; }
+    if (!W || (typeof state !== 'undefined' && state.settings && state.settings.schedulingPaused)) { end('sched'); return; }
+    const now = Date.now(), nx = (W.scheduled || []).filter(x => x.status === 'pending' && x.when > now).sort((a, b) => a.when - b.when)[0];
+    const WIN = 30 * 60000;
+    if (!nx || nx.when - now > WIN) { end('sched'); return; }
+    const left = Math.max(0, nx.when - now), sec = Math.ceil(left / 1000), mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
+    show({ id: 'sched', icon: '⏰', title: 'Sending in ' + mm + ':' + ss, sub: (nx.note || 'Scheduled message').slice(0, 60), short: false, progress: 1 - left / WIN, prio: 2, tone: 'warn', actions: [
+      { label: 'Send now', end: true, run: () => { nx.when = Date.now(); try { save(); if (typeof tickSchedule === 'function') tickSchedule(); } catch (e) { console.error(e); } } },
+      { label: 'Cancel', end: true, run: () => { try { cancelSched(nx.id); } catch (e) { console.error(e); } } }] });
+  }
+  function problem(title, sub, whId) {
+    show({ id: 'problem', icon: '⚠️', title, sub, tone: 'bad', prio: 5, ttl: 12000, actions: [{ label: 'Open Tester', end: true, run: () => { try { showView('toolbox'); window.RexToolbox && RexToolbox.open({ tab: 'tester', whId }); } catch (e) { /* ignore */ } } }, { label: 'Dismiss', end: true }] });
+  }
+  const QA = [['✉️', 'New message', () => showView('builder')], ['📤', 'Queue', () => { showView('toolbox'); window.RexToolbox && RexToolbox.open({ tab: 'queue' }); }], ['✨', 'Ask AI', () => showView('ollama')], ['🧰', 'Toolbox', () => showView('toolbox')]];
+  function homeSync() {
+    if (!(cfg.rest && allowed())) { end('home'); return; }
+    if (find('home') < 0) show({ id: 'home', icon: '🦖', title: 'Rex', sub: 'Quick actions', prio: -100, actions: QA.map(q => ({ label: q[0] + ' ' + q[1], end: false, run: q[2] })) });
+  }
   function hooks() { try { hookSend(); hookUpd(); } catch (e) { console.error('Island hooks', e); } }
 
   const demos = {
@@ -116,11 +138,11 @@
     alert() { show({ id: 'demo', icon: '🔔', title: 'Heads up!', sub: 'This is how a warning looks', tone: 'warn', ttl: 5000, actions: [{ label: 'OK', end: true }] }); },
     fail() { show({ id: 'demo', icon: '⚠️', title: 'Send failed', sub: 'Webhook not found', tone: 'bad', ttl: 5000 }); }
   };
-  function setCfg(p) { Object.assign(cfg, p); save(); if (!allowed()) { acts.length = 0; } paint(); syncUpd(); }
-  window.RexIsland = { syncUpd, show, update, end, done, timer, demo: n => (demos[n] || demos.send)(), demos: Object.keys(demos), cfg: () => Object.assign({}, cfg), setCfg, active: () => acts.map(a => a.id), allowed, repaint: paint };
+  function setCfg(p) { Object.assign(cfg, p); save(); if (!allowed()) { acts.length = 0; } paint(); syncUpd(); homeSync(); }
+  window.RexIsland = { syncUpd, schedSync, problem, show, update, end, done, timer, demo: n => (demos[n] || demos.send)(), demos: Object.keys(demos), cfg: () => Object.assign({}, cfg), setCfg, active: () => acts.map(a => a.id), allowed, repaint: paint };
   window.addEventListener('resize', () => { paint(); syncUpd(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && expanded) { expanded = false; paint(); } });
   document.addEventListener('click', e => { if (expanded && el && !e._rxiIn && !el.contains(e.target)) { expanded = false; paint(); } });
-  const init = () => { hooks(); setInterval(syncUpd, 8000); setTimeout(syncUpd, 2500); setTimeout(syncUpd, 6000); setTimeout(hooks, 1500); setTimeout(hooks, 4000); setTimeout(xmas, 3500); };
+  const init = () => { hooks(); setInterval(syncUpd, 8000); setInterval(() => { try { schedSync(); } catch (e) { /* ignore */ } }, 1000); setTimeout(homeSync, 800); setTimeout(syncUpd, 2500); setTimeout(syncUpd, 6000); setTimeout(hooks, 1500); setTimeout(hooks, 4000); setTimeout(xmas, 3500); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

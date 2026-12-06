@@ -212,6 +212,17 @@
 
     const CHANGELOG = [
         {
+            version: '14.11.0', date: 'Dec 5, 2026', time: '', icon: '🏝️', size: 'medium',
+            summary: 'More for the Island: scheduled countdown, problem alerts, quick actions and queue controls.',
+            items: [
+                { type: 'feature', text: 'Scheduled message countdown: the last 30 minutes before a scheduled send show in the Island with Send now and Cancel buttons.' },
+                { type: 'feature', text: 'Problem alerts: when a send fails the Island warns you and opens the webhook Tester with that webhook ready.' },
+                { type: 'feature', text: 'Quick actions pill (optional): a small Rex pill that opens to New message, Queue, Ask AI and Toolbox.' },
+                { type: 'improve', text: 'Queue controls in the Island: Pause or Resume, Skip next and Stop. When the queue ends with failures you can tap Retry failed.' },
+                { type: 'improve', text: 'New switches for each of these in Toolbox, Island.' }
+            ]
+        },
+        {
             version: '14.10.2', date: 'Dec 5, 2026', time: '', icon: '🛠️', size: 'small',
             summary: 'Safer AI answers on phones.',
             items: [
