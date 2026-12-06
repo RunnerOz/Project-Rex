@@ -2,7 +2,13 @@
 
 Project Rex Center is a local-only Discord webhook dashboard with a holiday center, developer clock, Rex Studio project workspace, restore points, and an update log. All data stays in your browser (`localStorage`); there is no server and no account.
 
-**Current version: V14.9.0**
+**Current version: V14.10.1**
+
+### V14.10.1: Island tells you about updates
+Update available shows in the Island instead of the Home card; the Island also shows whenever the AI is answering.
+
+### V14.10.0: Toolbox and Rex Island
+A Toolbox page (webhook tester, send queue, variables, emoji and Discord time) plus a Dynamic-Island-style pill for phones (in-app imitation; not the real iPhone one).
 
 ### V14.9.0: New update area
 A Rex-style update page (hero card, clear status, big Check/Install button, switches) that matches the new Ask AI look. Apple and Classic layouts are still available from a switch at the bottom.

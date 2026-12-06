@@ -145,6 +145,10 @@
   }
 
   async function stream(messages, onTok, opts) {
+    const I = window.RexIsland; try { if (I) I.show({ id: 'ai', icon: '✨', title: 'AI is thinking', sub: 'Writing an answer', spin: true, prio: 1 }); } catch (e) { /* ignore */ }
+    try { return await stream0(messages, onTok, opts); } finally { try { if (I) I.end('ai'); } catch (e) { /* ignore */ } }
+  }
+  async function stream0(messages, onTok, opts) {
     if (isB()) {
       const eng = bi.engine; if (!eng) throw new Error('The built-in AI is not started yet.');
       ctrl = { abort() { try { eng.interruptGenerate(); } catch (e) { /* ignore */ } } }; speed = '';

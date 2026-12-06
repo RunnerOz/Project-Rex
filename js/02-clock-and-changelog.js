@@ -212,6 +212,26 @@
 
     const CHANGELOG = [
         {
+            version: '14.10.1', date: 'Dec 5, 2026', time: '', icon: '🏝️', size: 'small',
+            summary: 'The Island now tells you about updates and shows every time the AI answers.',
+            items: [
+                { type: 'improve', text: 'Update available now shows in the Island (with Open and Later buttons) instead of the big card on the Home page. Turn the Island off and the Home card comes back.' },
+                { type: 'fix', text: 'The Island now shows "AI is thinking" for every chat answer and every message the AI writes.' }
+            ]
+        },
+        {
+            version: '14.10.0', date: 'Dec 6, 2026', time: '', icon: '🏝️', size: 'large',
+            summary: 'The Toolbox and the Rex Island: a webhook tester, a send queue, variables, emoji and Discord time, and a Dynamic-Island-style pill for phones. All free and on your device.',
+            items: [
+                { type: 'feature', text: 'New Toolbox page with five tabs: Tester, Queue, Variables, Emoji & time and Island.' },
+                { type: 'feature', text: 'Webhook tester: checks the link, asks Discord if the webhook still exists (secret part hidden) and can post a labelled test message.' },
+                { type: 'feature', text: 'Send queue: line up messages and send them one by one with a pause (3 to 60 seconds). Handles Discord slow-down, can pause, stop and retry failed ones, and logs to your history.' },
+                { type: 'feature', text: 'More variables: 12-hour time, long date, timestamp, relative time and days to Christmas, New Year and Halloween. Make your own days until / days since variable for any date.' },
+                { type: 'feature', text: 'Emoji picker with search, a Discord time maker (all 7 styles with live preview) and formatting cheats. Insert goes straight into your message, embed title or embed text. There is a new Emoji & time button in the builder.' },
+                { type: 'feature', text: 'Rex Island for phones: a black pill at the top that shows sending, the queue, update checks, the AI thinking, a focus timer and the Christmas countdown. Tap to open, swipe to switch. It is an in-app look-alike, not the real iPhone Dynamic Island.' }
+            ]
+        },
+        {
             version: '14.9.0', date: 'Dec 5, 2026', time: '', icon: '🔄', size: 'small',
             summary: 'A new look for the update area, matching the new Ask AI page.',
             items: [

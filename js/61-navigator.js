@@ -16,6 +16,7 @@
 
   /* ---------- the catalog: built from the real sidebar, so nothing can be missing ---------- */
   const EXTRA = { // short words people may type for a page
+    toolbox: 'queue tester variables emoji timestamp island tools webhook check',
     ollama: 'ai chat llama assistant write draft local model',
     builder: 'send message discord compose embed', templates: 'saved library', drafts: 'unsent saved', history: 'sent log past', schedule: 'later timer cron', worldclock: 'time zone clocks',
     studio: 'projects ideas', 'project-notebook': 'notes journal log', knowledge: 'wiki notes search', automation: 'workflows rules', tasks: 'todo to-do list', arcade: 'games play fun', room: 'pet decorate', pals: 'friends buddies',

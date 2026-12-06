@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0a1020">
-    <title>Project Rex Center V14.9.0 · Rex Desktop</title>
+    <title>Project Rex Center V14.10.1 · Rex Desktop</title>
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1456,7 +1456,7 @@ body.v6 #view-holidays > .holiday-focus-grid{grid-column:1;grid-row:2}
 <div class="app">
     <aside class="sidebar sb12" id="rexSidebar">
         <button class="drawer-close" onclick="RexV111.closeDrawer()" aria-label="Close menu">✕</button>
-        <div class="brand"><div class="brand-icon"><img src="icons/rex-mascot.svg" alt="" width="34" height="38"></div><div class="brand-text"><h2>Project Rex <b>Center</b></h2><small><span class="ver-pill" id="navVer">V14.9.0</span> Rex Desktop</small></div>
+        <div class="brand"><div class="brand-icon"><img src="icons/rex-mascot.svg" alt="" width="34" height="38"></div><div class="brand-text"><h2>Project Rex <b>Center</b></h2><small><span class="ver-pill" id="navVer">V14.10.1</span> Rex Desktop</small></div>
             <button class="sb-compact" id="sbCompactBtn" type="button" aria-pressed="false" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
         <div class="ws-switch"><div class="ws-label nav-title">Workspace</div><select id="workspaceSelect" onchange="switchWorkspace(this.value)" aria-label="Workspace"></select></div>
         <nav class="nav-groups" aria-label="Main navigation">
@@ -1471,6 +1471,7 @@ body.v6 #view-holidays > .holiday-focus-grid{grid-column:1;grid-row:2}
                 <button class="nav-item" type="button" data-view="presets" title="Presets"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z"/></svg></span><span class="nv-t">Presets</span></button>
                 <button class="nav-item" type="button" data-view="worldclock" title="World Clock"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="nv-t">World Clock</span></button>
                 <button class="nav-item" type="button" data-view="ollama" title="Ask AI"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="nv-t">Ask AI</span></button>
+                <button class="nav-item" type="button" data-view="toolbox" title="Toolbox"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v11H4z"/><path d="M9 8V6a1 1 0 011-1h4a1 1 0 011 1v2"/><path d="M4 13h16"/></svg></span><span class="nv-t">Toolbox</span></button>
                 <button class="nav-item" type="button" data-view="schedule" title="Schedule"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span><span class="nv-t">Schedule</span></button>
                 <button class="nav-item" type="button" data-view="history" title="History"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg></span><span class="nv-t">History</span></button>
             </div></div>
@@ -1519,7 +1520,7 @@ body.v6 #view-holidays > .holiday-focus-grid{grid-column:1;grid-row:2}
         </nav>
         <div class="sidebar-spacer"></div>
         <div class="side-foot"><img src="icons/rex-mascot.svg" alt="" width="30" height="34"><div><b>Rex is on duty</b><small>Local-only · your data stays here</small></div></div>
-        <div class="sidebar-status"><span class="dot" id="schedDot"></span> <span id="schedStatusLabel">Ready · v14.9.0</span></div>
+        <div class="sidebar-status"><span class="dot" id="schedDot"></span> <span id="schedStatusLabel">Ready · v14.10.1</span></div>
     </aside>
     <a class="skip-link" href="#view-home" onclick="event.preventDefault();var m=document.querySelector('.view.active');if(m){m.setAttribute('tabindex','-1');m.focus()}">Skip to content</a>
     <main class="main">
@@ -1584,7 +1585,7 @@ body.v6 #view-holidays > .holiday-focus-grid{grid-column:1;grid-row:2}
                 <button class="home-info-card home-version-card" onclick="showView('changelog')" aria-label="Open Update Log">
                     <div class="home-info-icon">🚀</div>
                     <div class="home-info-label">Current Update</div>
-                    <div class="home-info-value" id="homeVersionValue">V14.9.0</div>
+                    <div class="home-info-value" id="homeVersionValue">V14.10.1</div>
                     <div class="home-info-sub" id="homeVersionSub">View latest release notes</div>
                 </button>
             </div>
@@ -1691,7 +1692,7 @@ body.v6 #view-holidays > .holiday-focus-grid{grid-column:1;grid-row:2}
                     <div class="card"><div class="card-title"><h3>📢 Quick Templates</h3></div><div class="tpl-grid" id="builderTpls"></div></div>
                     <div class="card">
                         <div class="card-title"><h3>💬 Message</h3><span id="charCount">0 / 2000</span></div>
-                        <div class="field"><label>CONTENT <button type="button" class="sbtn" data-ollama-write style="margin-left:8px;padding:2px 10px;font-size:12px">✨ Write with AI</button></label><textarea id="message" maxlength="2000" aria-label="Message content" oninput="updatePreview()"></textarea></div>
+                        <div class="field"><label>CONTENT <button type="button" class="sbtn" data-ollama-write style="margin-left:8px;padding:2px 10px;font-size:12px">✨ Write with AI</button><button type="button" class="sbtn" data-rex-emoji style="margin-left:6px;padding:2px 10px;font-size:12px">😀 Emoji &amp; time</button></label><textarea id="message" maxlength="2000" aria-label="Message content" oninput="updatePreview()"></textarea></div>
                         <div class="field"><label>TEXT STYLE</label>
                             <div class="mention-row" id="msgStyleRow">
                                 <button type="button" class="mention-btn" style="font-weight:900" onclick="insMsgStyle('**','**')">Bold</button>
@@ -2276,6 +2277,7 @@ body.v6 #view-holidays > .holiday-focus-grid{grid-column:1;grid-row:2}
         <section class="view" id="view-quests" aria-label="Rex Quests"></section>
         <section class="view" id="view-datahealth" aria-label="Data Health"></section>
         <section class="view" id="view-ollama" aria-label="Ask AI"></section>
+        <section class="view" id="view-toolbox" aria-label="Toolbox"></section>
         <section class="view" id="view-everything" aria-label="All Features"></section>
         <section class="view" id="view-focusrooms" aria-label="Focus Rooms"></section>
         <section class="view" id="view-reminders" aria-label="Daily Reminders"></section>
@@ -2720,7 +2722,7 @@ body.v6 #view-holidays > .holiday-focus-grid{grid-column:1;grid-row:2}
             <div class="card" id="rexInstallCard" data-sec="app"></div>
 
             <div class="card" data-sec="app"><div class="card-title"><h3>🐶 About</h3></div>
-                <p style="color:var(--muted);font-size:12px;line-height:1.7" id="aboutVerText">Project Rex Center V14.9.0 — Local-only Discord webhook dashboard. Data stays in your browser.</p></div>
+                <p style="color:var(--muted);font-size:12px;line-height:1.7" id="aboutVerText">Project Rex Center V14.10.1 — Local-only Discord webhook dashboard. Data stays in your browser.</p></div>
         </section>
     </main>
 </div>
@@ -2879,19 +2881,21 @@ function holTogglePanel(id, button, openLabel, closeLabel) {
 <script src="js/23-next-update.js"></script>
 <script src="js/24-welcome.js"></script>
 <script src="js/25-story-mode.js"></script>
-<script src="js/54-trailer-cinema.js?v=14.9.0"></script>
+<script src="js/54-trailer-cinema.js?v=14.10.1"></script>
 <script src="js/26-update-trailer.js"></script>
-<script src="js/55-cutscene-maker.js?v=14.9.0"></script>
-<script src="js/59-link-phone.js?v=14.9.0"></script>
-<script src="js/61-navigator.js?v=14.9.0"></script>
-<script src="js/62-health-plus.js?v=14.9.0"></script>
-<script src="js/63-quick-access.js?v=14.9.0"></script>
-<script src="js/64-trail-fx.js?v=14.9.0"></script>
-<script src="js/65-update-plus.js?v=14.9.0"></script>
-<script src="js/66-christmas.js?v=14.9.0"></script>
-<script src="js/67-gingerbread.js?v=14.9.0"></script>
-<script src="js/68-ollama.js?v=14.9.0"></script>
-<script src="js/69-ai-tools.js?v=14.9.0"></script>
+<script src="js/55-cutscene-maker.js?v=14.10.1"></script>
+<script src="js/59-link-phone.js?v=14.10.1"></script>
+<script src="js/61-navigator.js?v=14.10.1"></script>
+<script src="js/62-health-plus.js?v=14.10.1"></script>
+<script src="js/63-quick-access.js?v=14.10.1"></script>
+<script src="js/64-trail-fx.js?v=14.10.1"></script>
+<script src="js/65-update-plus.js?v=14.10.1"></script>
+<script src="js/66-christmas.js?v=14.10.1"></script>
+<script src="js/67-gingerbread.js?v=14.10.1"></script>
+<script src="js/68-ollama.js?v=14.10.1"></script>
+<script src="js/69-ai-tools.js?v=14.10.1"></script>
+<script src="js/70-island.js?v=14.10.1"></script>
+<script src="js/71-toolbox.js?v=14.10.1"></script>
 <script src="js/27-missed-messages.js"></script>
 <script src="js/28-notification-center.js"></script>
 <script src="js/29-plugins.js"></script>
@@ -2915,7 +2919,7 @@ function holTogglePanel(id, button, openLabel, closeLabel) {
 <script src="js/47-discord-preview.js"></script>
 <script src="js/48-buttons.js"></script>
 <script src="js/49-story-plus.js"></script>
-<script src="js/50-seasons-45.js?v=14.9.0"></script>
+<script src="js/50-seasons-45.js?v=14.10.1"></script>
 <script src="js/51-story-season2.js"></script>
 <script src="js/53-keepsakes.js"></script>
 <script src="js/30-i18n.js"></script>

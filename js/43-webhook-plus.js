@@ -22,15 +22,32 @@
     ['year', 'Year', d => String(d.getFullYear())],
     ['unix', 'Unix time', d => String(Math.floor(d.getTime() / 1000))],
     ['random', 'Random 1–100', () => String(1 + Math.floor(Math.random() * 100))],
+    ['time12', 'Time (AM/PM)', d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })],
+    ['date_long', 'Long date', d => MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear()],
+    ['timestamp', 'Discord time (full)', d => '<t:' + Math.floor(d.getTime() / 1000) + ':F>'],
+    ['relative', 'Discord time (relative)', d => '<t:' + Math.floor(d.getTime() / 1000) + ':R>'],
+    ['days_to_christmas', 'Days until Christmas', d => String(daysTo(d, 11, 25))],
+    ['days_to_newyear', 'Days until New Year', d => String(daysTo(d, 0, 1))],
+    ['days_to_halloween', 'Days until Halloween', d => String(daysTo(d, 9, 31))],
     ['webhook', 'Webhook name', () => { try { const w = getWH(); return w ? w.name : ''; } catch (e) { return ''; } }],
     ['workspace', 'Workspace name', () => { try { return ws().name || ''; } catch (e) { return ''; } }]
   ];
+  /* whole days from today to the next month/day (0 = today); also {days_until:12-25} and {days_since:2026-01-01} */
+  const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const daysTo = (d, mo, da) => { let t = new Date(d.getFullYear(), mo, da); if (day0(t) < day0(d)) t = new Date(d.getFullYear() + 1, mo, da); return Math.round((day0(t) - day0(d)) / 86400000); };
+  function daysCalc(name, d, orig) {
+    const m = name.match(/^days_(until|since):(?:(\d{4})-)?(\d{1,2})-(\d{1,2})$/i); if (!m) return orig;
+    const mo = +m[3] - 1, da = +m[4]; if (mo < 0 || mo > 11 || da < 1 || da > 31) return orig;
+    if (m[1].toLowerCase() === 'until') return String(m[2] ? Math.max(0, Math.round((day0(new Date(+m[2], mo, da)) - day0(d)) / 86400000)) : daysTo(d, mo, da));
+    return m[2] ? String(Math.max(0, Math.round((day0(d) - day0(new Date(+m[2], mo, da))) / 86400000))) : orig;
+  }
   const customVars = () => { const v = rd(VK, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
   function apply(str, now) {
     if (typeof str !== 'string' || str.indexOf('{') < 0) return str;
     const d = now || new Date(), cv = customVars();
-    return str.replace(/\{([a-zA-Z][a-zA-Z0-9_]{0,31})\}/g, (m, name) => {
+    return str.replace(/\{([a-zA-Z][a-zA-Z0-9_:\-]{0,39})\}/g, (m, name) => {
       const key = name.toLowerCase();
+      if (/^days_(until|since):/i.test(name)) return daysCalc(name, d, m);
       if (Object.prototype.hasOwnProperty.call(cv, name)) return String(cv[name]);
       const b = BUILTIN.find(x => x[0] === key);
       return b ? b[2](d) : m; // unknown {words} are left exactly as typed

@@ -1,0 +1,126 @@
+/* Rex Island (V14.10.0): a Dynamic-Island-style pill for live things (sending, queue, updates, AI, timers, countdown).
+   It is an in-app imitation: web pages cannot use the real iPhone Dynamic Island. Phones only by default. */
+(function () {
+  'use strict';
+  const KEY = 'rex1410_island';
+  const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } };
+  const cfg = Object.assign({ on: true, desktop: false, send: true, upd: true, ai: true, xmas: true }, jget(KEY, {}));
+  const save = () => jset(KEY, cfg);
+  const isPhone = () => window.matchMedia && matchMedia('(max-width:760px)').matches;
+  const allowed = () => cfg.on && (isPhone() || cfg.desktop);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const acts = []; let idx = 0, expanded = false, el = null, timers = {}, hideT = 0;
+
+  function mk() {
+    if (el) return el;
+    el = document.createElement('div'); el.id = 'rexIsland'; el.className = 'rxi'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<div class="rxi-in"></div>';
+    document.body.appendChild(el);
+    let sx = 0, sy = 0;
+    el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { cycle(dx < 0 ? 1 : -1); el._sw = Date.now(); } else if (dy < -30 && expanded) { expanded = false; paint(); el._sw = Date.now(); } }, { passive: true });
+    el.addEventListener('click', e => {
+      e._rxiIn = true; if (el._sw && Date.now() - el._sw < 400) return;
+      const a = e.target.closest('[data-rxi-act]');
+      if (a) { e.stopPropagation(); const cur = acts[idx]; const f = cur && cur.actions && cur.actions[+a.dataset.rxiAct]; if (f && f.run) { try { f.run(cur); } catch (er) { console.error(er); } } if (!f || f.close !== false) { if (cur && f && f.end) end(cur.id); } paint(); return; }
+      const cur = acts[idx]; if (!cur) return;
+      if (!expanded && cur.onTap && !(cur.actions && cur.actions.length)) { try { cur.onTap(cur); } catch (er) { console.error(er); } }
+      expanded = !expanded; paint();
+    });
+    return el;
+  }
+  function cycle(d) { if (acts.length < 2) return; idx = (idx + d + acts.length) % acts.length; paint(); }
+  function ring(p) { const r = 9, c = 2 * Math.PI * r; return '<svg class="rxi-ring" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="' + r + '" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3"/><circle cx="12" cy="12" r="' + r + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(1) + '" transform="rotate(-90 12 12)"/></svg>'; }
+  function paint() {
+    if (!allowed() || !acts.length) { if (el) { el.classList.remove('on', 'ex'); } return; }
+    mk(); if (idx >= acts.length) idx = 0;
+    const a = acts[idx], inn = el.firstChild, hasP = typeof a.progress === 'number';
+    el.className = 'rxi on t-' + (a.tone || 'info') + (expanded ? ' ex' : '') + (document.body.classList.contains('standalone') || (navigator.standalone) ? ' sa' : '');
+    const dots = acts.length > 1 ? '<span class="rxi-dots">' + acts.map((_, i) => '<i' + (i === idx ? ' class="a"' : '') + '></i>').join('') + '</span>' : '';
+    const acBtns = expanded && a.actions && a.actions.length ? '<div class="rxi-acts">' + a.actions.map((x, i) => '<button type="button" data-rxi-act="' + i + '">' + esc(x.label) + '</button>').join('') + '</div>' : '';
+    inn.innerHTML = '<span class="rxi-ic ' + (a.spin ? 'spin' : '') + '">' + (hasP && !expanded ? ring(a.progress) : esc(a.icon || '•')) + '</span>' +
+      '<span class="rxi-tx"><b>' + esc(a.title) + '</b>' + (expanded && a.sub || (!expanded && a.sub && a.short) ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' + dots +
+      (hasP && expanded ? '<span class="rxi-bar"><i style="width:' + Math.round(a.progress * 100) + '%"></i></span>' : '') + acBtns;
+    el.setAttribute('aria-label', a.title + (a.sub ? ', ' + a.sub : ''));
+  }
+  function find(id) { return acts.findIndex(x => x.id === id); }
+  function show(o) {
+    if (!o || !o.id) return null; o = Object.assign({ tone: 'info', prio: 0 }, o);
+    const i = find(o.id); if (i >= 0) acts[i] = Object.assign(acts[i], o); else { acts.push(o); acts.sort((a, b) => (b.prio || 0) - (a.prio || 0)); idx = Math.max(0, acts.findIndex(x => x.id === o.id)); }
+    clearTimeout(timers[o.id]); if (o.ttl) timers[o.id] = setTimeout(() => end(o.id), o.ttl);
+    if (el) el.classList.remove('pop'); paint(); if (el) { void el.offsetWidth; el.classList.add('pop'); } return o.id;
+  }
+  function update(id, patch) { const i = find(id); if (i < 0) return; Object.assign(acts[i], patch); if (patch.ttl) { clearTimeout(timers[id]); timers[id] = setTimeout(() => end(id), patch.ttl); } paint(); }
+  function end(id) { const i = find(id); if (i < 0) return; clearTimeout(timers[id]); acts.splice(i, 1); if (idx >= acts.length) idx = 0; if (!acts.length) expanded = false; paint(); }
+  function done(id, o) { show(Object.assign({ id, tone: 'good', icon: '✓', progress: undefined, spin: false, ttl: 2600 }, o)); }
+
+  /* focus timer */
+  const timer = {
+    start(min, label) { const ms = Math.max(1, +min || 5) * 60000, t0 = Date.now(), id = 'timer'; clearInterval(timers._tick);
+      const tick = () => { const left = ms - (Date.now() - t0); if (left <= 0) { clearInterval(timers._tick); done(id, { icon: '⏰', title: (label || 'Timer') + ' done', sub: '', ttl: 6000, tone: 'warn' }); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) { /* ignore */ } return; }
+        const s = Math.ceil(left / 1000), mm = Math.floor(s / 60), ss = String(s % 60).padStart(2, '0'); show({ id, icon: '⏱', title: mm + ':' + ss, sub: label || 'Focus timer', short: true, progress: 1 - left / ms, prio: 2, actions: [{ label: 'Stop', end: true, run: () => clearInterval(timers._tick) }] }); };
+      tick(); timers._tick = setInterval(tick, 1000); },
+    stop() { clearInterval(timers._tick); end('timer'); }
+  };
+
+  /* Christmas countdown (small, only in December) */
+  function xmas() { const n = new Date(); if (n.getMonth() !== 11 || n.getDate() > 25 || !cfg.xmas) return; const d = 25 - n.getDate(); show({ id: 'xmas', icon: '🎄', title: d === 0 ? 'Merry Christmas!' : d + (d === 1 ? ' day' : ' days') + ' to Christmas', sub: 'Tap to dismiss', prio: -5, ttl: 7000, actions: [{ label: 'Dismiss', end: true }] }); }
+
+  /* hooks: sending */
+  function hookSend() {
+    const orig = window.sendWebhook; if (typeof orig !== 'function' || orig._rxi) return;
+    const wrapped = async function () {
+      if (!cfg.send) return orig.apply(this, arguments);
+      const W = (typeof ws === 'function') ? ws() : null, s0 = W ? W.sent : 0, f0 = W ? W.failed : 0;
+      show({ id: 'send', icon: '📨', title: 'Sending…', sub: 'Talking to Discord', spin: true, tone: 'info', prio: 3 });
+      let r; try { r = await orig.apply(this, arguments); } finally {
+        const W2 = (typeof ws === 'function') ? ws() : null;
+        if (W2 && W2.sent > s0) done('send', { icon: '✓', title: 'Sent', sub: 'Message delivered', ttl: 2200 });
+        else if (W2 && W2.failed > f0) done('send', { icon: '⚠️', title: 'Send failed', sub: 'Check the toast for why', tone: 'bad', ttl: 4200 });
+        else end('send');
+      } return r;
+    }; wrapped._rxi = 1; window.sendWebhook = wrapped;
+  }
+  /* hooks: updates */
+  function hookUpd() {
+    const U = window.RexUpd; if (!U || U._rxi || typeof U.check !== 'function') return; U._rxi = 1; const oc = U.check;
+    U.check = async function () {
+      if (!cfg.upd) return oc.apply(this, arguments);
+      show({ id: 'upd', icon: '⟳', title: 'Checking for updates', spin: true, prio: 1 });
+      let r; try { r = await oc.apply(this, arguments); } finally {
+        let st = null; try { st = U.state && U.state(); } catch (e) { /* ignore */ }
+        end('upd'); if (st && st.available) { updLater = false; syncUpd(); } else done('upd', { icon: '✓', title: 'Up to date', ttl: 2200 });
+      } return r;
+    };
+  }
+  /* update notice: the Island replaces the big banner on the Home page */
+  let updLater = false;
+  function syncUpd() {
+    const U = window.RexUpd; if (!U || typeof U.state !== 'function') return;
+    let st = null; try { st = U.state(); } catch (e) { return; }
+    const on = allowed() && cfg.upd; document.body.classList.toggle('rxi-upd', !!on);
+    if (!on) { end('upd-new'); return; }
+    let snoozed = false; try { snoozed = !!JSON.parse(localStorage.getItem('rex130_remind') || 'null') && JSON.parse(localStorage.getItem('rex130_remind')).until > Date.now(); } catch (e) { /* ignore */ }
+    if (st && st.available && !snoozed && !updLater) {
+      if (find('upd-new') < 0) show({ id: 'upd-new', icon: '⬆️', title: 'Update available', sub: 'Rex v' + st.latest + ' is ready. Nothing installs until you choose.', tone: 'good', prio: 4, actions: [{ label: 'Open', end: true, run: () => { try { U.open(); } catch (e) { /* ignore */ } } }, { label: 'Later', end: true, run: () => { updLater = true; try { U.remindLater(4 * 3600000); } catch (e) { /* ignore */ } } }] });
+    } else end('upd-new');
+  }
+  function hooks() { try { hookSend(); hookUpd(); } catch (e) { console.error('Island hooks', e); } }
+
+  const demos = {
+    send() { show({ id: 'demo', icon: '📨', title: 'Sending…', sub: 'Talking to Discord', spin: true, prio: 3 }); setTimeout(() => done('demo', { title: 'Sent', sub: 'Message delivered', ttl: 2200 }), 1600); },
+    queue() { let p = 0; const iv = setInterval(() => { p += 0.2; if (p >= 1) { clearInterval(iv); done('demo', { icon: '✓', title: 'Queue finished', sub: '5 of 5 sent', ttl: 2600 }); return; } show({ id: 'demo', icon: '📤', title: 'Queue ' + Math.round(p * 5) + '/5', sub: 'Next message soon', progress: p, short: true, prio: 2 }); }, 700); },
+    update() { show({ id: 'demo', icon: '⟳', title: 'Checking for updates', spin: true }); setTimeout(() => show({ id: 'demo', icon: '⬆️', title: 'Update available', sub: 'Tap for options', tone: 'good', spin: false, ttl: 6000, actions: [{ label: 'Later', end: true }] }), 1500); },
+    ai() { show({ id: 'demo', icon: '✨', title: 'AI is thinking', spin: true }); setTimeout(() => done('demo', { icon: '✨', title: 'Answer ready', ttl: 2400 }), 2000); },
+    alert() { show({ id: 'demo', icon: '🔔', title: 'Heads up!', sub: 'This is how a warning looks', tone: 'warn', ttl: 5000, actions: [{ label: 'OK', end: true }] }); },
+    fail() { show({ id: 'demo', icon: '⚠️', title: 'Send failed', sub: 'Webhook not found', tone: 'bad', ttl: 5000 }); }
+  };
+  function setCfg(p) { Object.assign(cfg, p); save(); if (!allowed()) { acts.length = 0; } paint(); syncUpd(); }
+  window.RexIsland = { syncUpd, show, update, end, done, timer, demo: n => (demos[n] || demos.send)(), demos: Object.keys(demos), cfg: () => Object.assign({}, cfg), setCfg, active: () => acts.map(a => a.id), allowed, repaint: paint };
+  window.addEventListener('resize', () => { paint(); syncUpd(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && expanded) { expanded = false; paint(); } });
+  document.addEventListener('click', e => { if (expanded && el && !e._rxiIn && !el.contains(e.target)) { expanded = false; paint(); } });
+  const init = () => { hooks(); setInterval(syncUpd, 8000); setTimeout(syncUpd, 2500); setTimeout(syncUpd, 6000); setTimeout(hooks, 1500); setTimeout(hooks, 4000); setTimeout(xmas, 3500); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
