@@ -212,6 +212,17 @@
 
     const CHANGELOG = [
         {
+            version: '14.12.0', date: 'Dec 8, 2026', time: '', icon: '🏝️', size: 'medium',
+            summary: 'A nicer, smoother Island.',
+            items: [
+                { type: 'improve', text: 'The Island now stretches and shrinks smoothly between sizes, like the real one.' },
+                { type: 'improve', text: 'New layout: icon on the left, live status on the right (a moving sound bar while Rex works, a progress ring for countdowns and queues, a check mark when something is done).' },
+                { type: 'improve', text: 'A soft glow in green, yellow, red or blue shows how things are going.' },
+                { type: 'feature', text: 'Three looks to pick from in Toolbox, Island: Black, Glass and Rex color.' },
+                { type: 'improve', text: 'Swipe down on the pill to open it and swipe up to close it. It also closes itself after 9 seconds (you can turn that off).' }
+            ]
+        },
+        {
             version: '14.11.1', date: 'Dec 8, 2026', time: '', icon: '🛠️', size: 'small',
             summary: 'A real fix for the AI crashing on phones.',
             items: [

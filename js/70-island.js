@@ -5,7 +5,7 @@
   const KEY = 'rex1410_island';
   const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } };
-  const cfg = Object.assign({ on: true, desktop: false, send: true, upd: true, ai: true, xmas: true, sched: true, warn: true, rest: false }, jget(KEY, {}));
+  const cfg = Object.assign({ look: 'black', morph: true, auto: true, on: true, desktop: false, send: true, upd: true, ai: true, xmas: true, sched: true, warn: true, rest: false }, jget(KEY, {}));
   const save = () => jset(KEY, cfg);
   const isPhone = () => window.matchMedia && matchMedia('(max-width:760px)').matches;
   const allowed = () => cfg.on && (isPhone() || cfg.desktop);
@@ -19,7 +19,7 @@
     document.body.appendChild(el);
     let sx = 0, sy = 0;
     el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    el.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { cycle(dx < 0 ? 1 : -1); el._sw = Date.now(); } else if (dy < -30 && expanded) { expanded = false; paint(); el._sw = Date.now(); } }, { passive: true });
+    el.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { cycle(dx < 0 ? 1 : -1); el._sw = Date.now(); } else if (dy > 28 && !expanded) { expanded = true; paint(); el._sw = Date.now(); } else if (dy < -30 && expanded) { expanded = false; paint(); el._sw = Date.now(); } }, { passive: true });
     el.addEventListener('click', e => {
       e._rxiIn = true; if (el._sw && Date.now() - el._sw < 400) return;
       const a = e.target.closest('[data-rxi-act]');
@@ -32,17 +32,34 @@
   }
   function cycle(d) { if (acts.length < 2) return; idx = (idx + d + acts.length) % acts.length; paint(); }
   function ring(p) { const r = 9, c = 2 * Math.PI * r; return '<svg class="rxi-ring" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="' + r + '" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3"/><circle cx="12" cy="12" r="' + r + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(1) + '" transform="rotate(-90 12 12)"/></svg>'; }
+  let lastKey = '', autoT = 0;
+  function armAuto() { clearTimeout(autoT); if (expanded && cfg.auto !== false) autoT = setTimeout(() => { expanded = false; paint(); }, 9000); }
   function paint() {
-    if (!allowed() || !acts.length) { if (el) { el.classList.remove('on', 'ex'); } return; }
+    if (!allowed() || !acts.length) { if (el) { el.classList.remove('on', 'ex'); } lastKey = ''; return; }
     mk(); if (idx >= acts.length) idx = 0;
-    const a = acts[idx], inn = el.firstChild, hasP = typeof a.progress === 'number';
-    el.className = 'rxi on t-' + (a.tone || 'info') + (expanded ? ' ex' : '') + (document.body.classList.contains('standalone') || (navigator.standalone) ? ' sa' : '');
+    const a = acts[idx], inn = el.firstChild, hasP = typeof a.progress === 'number', wasOn = el.classList.contains('on');
+    const before = wasOn ? inn.getBoundingClientRect() : null;
+    el.className = 'rxi on s-' + (cfg.look || 'black') + ' t-' + (a.tone || 'info') + (expanded ? ' ex' : '') + (document.body.classList.contains('standalone') || (navigator.standalone) ? ' sa' : '') + (a.done ? ' dn' : '');
     const dots = acts.length > 1 ? '<span class="rxi-dots">' + acts.map((_, i) => '<i' + (i === idx ? ' class="a"' : '') + '></i>').join('') + '</span>' : '';
     const acBtns = expanded && a.actions && a.actions.length ? '<div class="rxi-acts">' + a.actions.map((x, i) => '<button type="button" data-rxi-act="' + i + '">' + esc(x.label) + '</button>').join('') + '</div>' : '';
-    inn.innerHTML = '<span class="rxi-ic ' + (a.spin ? 'spin' : '') + '">' + (hasP && !expanded ? ring(a.progress) : esc(a.icon || '•')) + '</span>' +
-      '<span class="rxi-tx"><b>' + esc(a.title) + '</b>' + (expanded && a.sub || (!expanded && a.sub && a.short) ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' + dots +
+    const wave = '<span class="rxi-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+    const trail = expanded ? '' : (hasP ? ring(a.progress) : (a.spin ? wave : ''));
+    const icon = a.done && !expanded ? '<svg class="rxi-chk" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : esc(a.icon || '•');
+    inn.style.width = ''; inn.style.height = '';
+    inn.innerHTML = '<span class="rxi-ic ' + (a.spin && !trail.includes('wave') ? 'spin' : '') + '">' + icon + '</span>' +
+      '<span class="rxi-tx"><b>' + esc(a.title) + '</b>' + (expanded && a.sub || (!expanded && a.sub && a.short) ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' + (trail ? '<span class="rxi-tr">' + trail + '</span>' : '') + dots +
       (hasP && expanded ? '<span class="rxi-bar"><i style="width:' + Math.round(a.progress * 100) + '%"></i></span>' : '') + acBtns;
     el.setAttribute('aria-label', a.title + (a.sub ? ', ' + a.sub : ''));
+    /* morph: grow or shrink smoothly from the old size to the new one */
+    if (before && cfg.morph !== false && !document.body.classList.contains('anim-off') && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) {
+      const aft = inn.getBoundingClientRect();
+      if (Math.abs(aft.width - before.width) > 2 || Math.abs(aft.height - before.height) > 2) {
+        inn.style.width = before.width + 'px'; inn.style.height = before.height + 'px'; inn.classList.add('mo'); void inn.offsetWidth;
+        inn.style.width = aft.width + 'px'; inn.style.height = aft.height + 'px';
+        clearTimeout(inn._mt); inn._mt = setTimeout(() => { inn.style.width = ''; inn.style.height = ''; inn.classList.remove('mo'); }, 520);
+      }
+    }
+    armAuto();
   }
   function find(id) { return acts.findIndex(x => x.id === id); }
   function show(o) {
@@ -53,7 +70,7 @@
   }
   function update(id, patch) { const i = find(id); if (i < 0) return; Object.assign(acts[i], patch); if (patch.ttl) { clearTimeout(timers[id]); timers[id] = setTimeout(() => end(id), patch.ttl); } paint(); }
   function end(id) { const i = find(id); if (i < 0) return; clearTimeout(timers[id]); acts.splice(i, 1); if (idx >= acts.length) idx = 0; if (!acts.length) expanded = false; paint(); }
-  function done(id, o) { show(Object.assign({ id, tone: 'good', icon: '✓', progress: undefined, spin: false, ttl: 2600 }, o)); }
+  function done(id, o) { show(Object.assign({ id, tone: 'good', icon: '✓', progress: undefined, spin: false, ttl: 2600, done: (o && o.tone && o.tone !== 'good') ? false : true }, o)); }
 
   /* focus timer */
   const timer = {
