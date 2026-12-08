@@ -48,7 +48,7 @@
       if (!ad) throw new Error('WebGPU adapter not available');
       const lib = await loadLib();
       if (bi.engine) { try { await bi.engine.unload(); } catch (e) { /* ignore */ } bi.engine = null; }
-      bi.engine = await lib.CreateMLCEngine(cfg.bmodel, { initProgressCallback: p => { bi.pct = Math.round((p.progress || 0) * 100); bi.text = String(p.text || ''); const b = box(), bar = b && b.querySelector('#biBar'), tx = b && b.querySelector('#biTxt'); if (bar) bar.style.width = bi.pct + '%'; if (tx) tx.textContent = bi.pct + '% · ' + bi.text.slice(0, 110); const pb = b && b.querySelector('.ol-pb'); if (pb) pb.setAttribute('aria-valuenow', bi.pct); } });
+      bi.engine = await lib.CreateMLCEngine(cfg.bmodel, { initProgressCallback: p => { bi.pct = Math.round((p.progress || 0) * 100); bi.text = String(p.text || ''); const b = box(), bar = b && b.querySelector('#biBar'), tx = b && b.querySelector('#biTxt'); if (bar) bar.style.width = bi.pct + '%'; if (tx) tx.textContent = bi.pct + '% · ' + bi.text.slice(0, 110); const pb = b && b.querySelector('.ol-pb'); if (pb) pb.setAttribute('aria-valuenow', bi.pct); } }, phone ? { context_window_size: 1536 } : undefined);
       bi.status = 'ready'; cfg.bready = cfg.bmodel; saveCfg(); setTimeout(() => { if (bi.status === 'ready') tryOff(); }, 20000);
     } catch (e) { bi.status = 'error'; bi.msg = friendly(e); bi.engine = null; tryOff(); }
     paint();
@@ -146,15 +146,15 @@
 
   async function stream(messages, onTok, opts) {
     const I = window.RexIsland; try { if (I) I.show({ id: 'ai', icon: '✨', title: 'AI is thinking', sub: 'Writing an answer', spin: true, prio: 1 }); } catch (e) { /* ignore */ }
-    try { return await stream0(messages, onTok, opts); } finally { try { if (I) I.end('ai'); } catch (e) { /* ignore */ } }
+    try { return await stream0(messages, onTok, opts); } finally { try { if (I) I.end('ai'); } catch (e) { /* ignore */ } if (isB()) await sleepAI(); }
   }
   async function stream0(messages, onTok, opts) {
     if (isB()) {
-      const eng = bi.engine; if (!eng) throw new Error('The built-in AI is not started yet.');
+      if (bi.status !== 'ready') throw new Error('The built-in AI is not started yet.'); const eng = bi.engine || await wake();
       ctrl = { abort() { try { eng.interruptGenerate(); } catch (e) { /* ignore */ } } }; speed = '';
-      const it = await eng.chat.completions.create(Object.assign({ messages, stream: true, temperature: (opts && opts.temp != null) ? opts.temp : cfg.temp, stream_options: { include_usage: true } }, phone ? { max_tokens: 450 } : {}));
+      const it = await eng.chat.completions.create(Object.assign({ messages, stream: true, temperature: (opts && opts.temp != null) ? opts.temp : cfg.temp, stream_options: { include_usage: true } }, phone ? { max_tokens: 350 } : {}));
       tryOn(); let all = ''; for await (const ch of it) { const t = ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (t) { all += t; if (onTok) onTok(all); } const x = ch.usage && ch.usage.extra; if (x && x.decode_tokens_per_s) speed = x.decode_tokens_per_s.toFixed(1) + ' tokens per second'; }
-      tryOff(); if (phone) { try { await eng.resetChat(); } catch (e) { /* ignore */ } } return all;
+      tryOff(); return all;
     }
     ctrl = new AbortController();
     const body = Object.assign({ model: cfg.model, messages, stream: !(opts && opts.json), options: { temperature: (opts && opts.temp != null) ? opts.temp : cfg.temp } }, opts && opts.json ? { format: 'json' } : {});
@@ -174,7 +174,7 @@
     text = String(text || '').trim(); if (!text || busy || !canRun()) return;
     msgs.push({ role: 'user', content: text }); msgs.push({ role: 'assistant', content: '' }); busy = true; saveChat(); paint();
     const idx = msgs.length - 1;
-    const hist = [{ role: 'system', content: sysText() }].concat(msgs.slice(0, idx).slice(phone ? -6 : -20));
+    const hist = [{ role: 'system', content: sysText() }].concat(msgs.slice(0, idx).slice(phone ? -4 : -20));
     try {
       let lastP = 0; await stream(hist, all => { msgs[idx].content = all; if (phone && Date.now() - lastP < 160) return; lastP = Date.now(); const log = box() && box().querySelector('#olLog'); if (log) { const last = log.lastElementChild; if (last) { const tx = last.querySelector('.ol-tx'); if (tx) tx.innerHTML = fmt(all); } log.scrollTop = log.scrollHeight; } });
       if (!msgs[idx].content) msgs[idx].content = '(No answer came back. Try again or pick another model.)'; if (phone) await new Promise(r => setTimeout(r, 200));
@@ -247,6 +247,19 @@
   if (typeof prev === 'function') window.showView = function (n) { const r = prev.apply(this, arguments); try { if (n === 'ollama') open(); } catch (e) { console.error('Ollama view', e); } return r; };
   try { if (typeof COMMANDS !== 'undefined' && !COMMANDS.some(c => c.name === 'Ask Ollama')) COMMANDS.push({ name: 'Ask AI', run: () => showView('ollama') }, { name: 'Ask Ollama', run: () => showView('ollama') }, { name: 'Write a message with Ollama', run: () => { tab = 'write'; showView('ollama'); } }); } catch (e) { /* ignore */ }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ollama-write]'); if (b) { e.preventDefault(); tab = 'write'; showView('ollama'); } });
+  /* V14.11.1 phones: the AI is put to sleep (graphics memory freed) after every answer and woken from the saved copy for the next question.
+     This stops memory from piling up, which is what made the phone crash after one or two answers. */
+  let waking = null;
+  async function wake() {
+    if (bi.engine) return bi.engine; if (waking) return waking;
+    waking = (async () => {
+      const I = window.RexIsland; try { if (I) I.show({ id: 'wake', icon: '😴', title: 'Waking the AI', sub: 'A few seconds', spin: true, prio: 2 }); } catch (e) { /* ignore */ }
+      try { tryOn(); const lib = await loadLib(); bi.engine = await lib.CreateMLCEngine(cfg.bmodel, {}, { context_window_size: 1536 }); return bi.engine; }
+      finally { waking = null; try { if (I) I.end('wake'); } catch (e) { /* ignore */ } }
+    })();
+    return waking;
+  }
+  async function sleepAI() { if (!phone || !bi.engine) return; const e = bi.engine; bi.engine = null; try { await e.unload(); } catch (er) { /* ignore */ } tryOff(); }
   /* small API for other Rex modules (V14.8.0): ensure() makes sure an engine is ready, ask() runs one prompt and returns the text */
   async function ensure() {
     if (isB()) { if (bi.status === 'ready') return true; if (bi.status === 'idle' && cfg.bready === cfg.bmodel && gpuOk()) { say('Starting the AI…', 'info'); await biStart(); if (bi.status === 'ready') return true; } }

@@ -1,21 +1,17 @@
 {
-  "version": "14.11.0",
-  "date": "Dec 5, 2026",
-  "summary": "More for the Island: scheduled countdown, problem alerts, quick actions and queue controls.",
-  "notes": "Scheduled message countdown: the last 30 minutes before a scheduled send show in the Island with Send now and Cancel buttons.",
+  "version": "14.11.1",
+  "date": "Dec 8, 2026",
+  "summary": "A real fix for the AI crashing on phones.",
+  "notes": "On phones the built-in AI now goes to sleep after every answer (this frees the graphics memory) and wakes up from its saved copy for your next question. It also uses a smaller memory window and shorter answers. Before, memory piled up until the phone closed the page after one or two answers.",
   "changes": [
-    "Scheduled message countdown: the last 30 minutes before a scheduled send show in the Island with Send now and Cancel buttons.",
-    "Problem alerts: when a send fails the Island warns you and opens the webhook Tester with that webhook ready.",
-    "Quick actions pill (optional): a small Rex pill that opens to New message, Queue, Ask AI and Toolbox.",
-    "Queue controls in the Island: Pause or Resume, Skip next and Stop. When the queue ends with failures you can tap Retry failed.",
-    "New switches for each of these in Toolbox, Island."
+    "On phones the built-in AI now goes to sleep after every answer (this frees the graphics memory) and wakes up from its saved copy for your next question. It also uses a smaller memory window and shorter answers. Before, memory piled up until the phone closed the page after one or two answers."
   ],
   "names": {
     "computer": "RexOS",
     "phone": "RexOS"
   },
-  "size": "medium",
-  "build": "c88a8a8975ac8ac2",
+  "size": "small",
+  "build": "332f7938e35644ba",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -105,6 +101,17 @@
     "icons/insider/rexos29-aurora.jpg"
   ],
   "history": [
+    {
+      "version": "14.11.1",
+      "date": "Dec 8, 2026",
+      "summary": "A real fix for the AI crashing on phones.",
+      "items": [
+        {
+          "type": "fix",
+          "text": "On phones the built-in AI now goes to sleep after every answer (this frees the graphics memory) and wakes up from its saved copy for your next question. It also uses a smaller memory window and shorter answers. Before, memory piled up until the phone closed the page after one or two answers."
+        }
+      ]
+    },
     {
       "version": "14.11.0",
       "date": "Dec 5, 2026",

@@ -212,6 +212,13 @@
 
     const CHANGELOG = [
         {
+            version: '14.11.1', date: 'Dec 8, 2026', time: '', icon: '🛠️', size: 'small',
+            summary: 'A real fix for the AI crashing on phones.',
+            items: [
+                { type: 'fix', text: 'On phones the built-in AI now goes to sleep after every answer (this frees the graphics memory) and wakes up from its saved copy for your next question. It also uses a smaller memory window and shorter answers. Before, memory piled up until the phone closed the page after one or two answers.' }
+            ]
+        },
+        {
             version: '14.11.0', date: 'Dec 5, 2026', time: '', icon: '🏝️', size: 'medium',
             summary: 'More for the Island: scheduled countdown, problem alerts, quick actions and queue controls.',
             items: [
