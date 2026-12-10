@@ -153,12 +153,21 @@
   /* ---------- Island tab ---------- */
   function islandHTML() {
     const I = window.RexIsland; if (!I) return '<div class="tb-card"><p>The Island is not loaded.</p></div>'; const c = I.cfg();
+    const rng = (k, t, mn, mx, st, v, u) => '<label class="tb-rng"><span>' + t + ' <em data-rv="' + k + '">' + (v == null ? '' : v) + u + '</em></span><input type="range" data-isl="' + k + '" min="' + mn + '" max="' + mx + '" step="' + st + '" value="' + (v == null ? mn : v) + '" data-u="' + u + '"></label>';
     const sw = (k, t, d) => '<label class="tb-sw"><span><b>' + t + '</b><small>' + d + '</small></span><input type="checkbox" data-tb="isw" data-k="' + k + '"' + (c[k] ? ' checked' : '') + '><i></i></label>';
     return '<div class="tb-card"><h3>Rex Island</h3><p>A little pill at the top of your phone that shows what Rex is doing. It is made inside the app: websites cannot use the real iPhone Dynamic Island. Tap the pill to open it, swipe it sideways to switch.</p>' +
-      sw('on', 'Show the Island', 'Master switch') + sw('desktop', 'Also on computer', 'Off = phone only') + sw('send', 'Sending', 'Shows while a message goes out') + sw('upd', 'Updates', 'Checking and update available') + sw('ai', 'AI', 'Shows when the AI is thinking') + sw('xmas', 'Christmas countdown', 'Only in December') + sw('sched', 'Scheduled message countdown', 'Shows the last 30 minutes before a scheduled send') + sw('warn', 'Problem alerts', 'Warns when a send fails and offers the Tester') + sw('rest', 'Quick actions pill', 'Keep a small Rex pill on screen with shortcut buttons') + '</div>' +
+      sw('on', 'Show the Island', 'Master switch') + sw('desktop', 'Also on computer', 'Off = phone only') + sw('send', 'Sending', 'Shows while a message goes out') + sw('upd', 'Updates', 'Checking and update available') + sw('ai', 'AI', 'Shows when the AI is thinking') + sw('xmas', 'Christmas countdown', 'Only in December') + sw('sched', 'Scheduled message countdown', 'Shows the last 30 minutes before a scheduled send') + sw('warn', 'Problem alerts', 'Warns when a send fails and offers the Tester') + sw('toasts', 'Pop-up messages in the Island', 'Things like "Copied" and "Saved" show here instead of a pop-up. Errors open up so you can read them') + sw('savepill', 'Hide the "All changes saved" tag', 'The Island warns you only if saving ever fails') + sw('rest', 'Quick actions pill', 'Keep a small Rex pill on screen with shortcut buttons') + '</div>' +
       '<div class="tb-card"><h3>On a computer</h3><p>Pick what shows on a big screen. The panel keeps one card per running job in a corner (drag it where you want).</p><div class="tb-pills">' + [['both', 'Pill + panel'], ['pill', 'Pill only'], ['panel', 'Panel only']].map(a => '<button class="tb-pill' + ((c.desk || 'both') === a[0] ? ' on' : '') + '" data-tb="desk" data-v="' + a[0] + '">' + a[1] + '</button>').join('') + '</div></div>' +
-      '<div class="tb-card"><h3>Look</h3><div class="tb-pills">' + [['black', '⚫ Black'], ['glass', '🫧 Glass'], ['rex', '🦖 Rex color']].map(a => '<button class="tb-pill' + ((c.look || 'black') === a[0] ? ' on' : '') + '" data-tb="look" data-v="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>' + sw('morph', 'Smooth grow and shrink', 'The pill stretches like the real one') + sw('auto', 'Auto close', 'Closes itself 9 seconds after you open it') + '</div>' +
-      '<div class="tb-card"><h3>Try it</h3><div class="tb-chips">' + I.demos.map(d => '<button class="tb-chip" data-tb="demo" data-v="' + d + '"><b>' + d + '</b></button>').join('') + '</div></div>' +
+      '<div class="tb-card"><h3>Look</h3><p>Pick a theme for the pill and the panel. "Match my app" follows your accent color, and "Seasonal" changes with the time of year.</p><div class="tb-looks">' + I.looks.map(l => '<button type="button" class="tb-look' + ((c.look || 'black') === l.id ? ' on' : '') + '" data-tb="look" data-v="' + l.id + '" style="--g:' + l.g + '" aria-label="' + l.label + '"><i></i><span>' + l.label + '</span></button>').join('') + '</div>' + sw('morph', 'Smooth grow and shrink', 'The pill stretches like the real one') + sw('auto', 'Auto close', 'Closes itself 9 seconds after you open it') + '</div>' +
+      '<div class="tb-card"><h3>Make it yours</h3><p>Pick your own colors and shape. Changes show right away.</p>' +
+      '<div class="tb-cols"><label class="tb-col">Color 1<input type="color" data-isl="c1" value="' + (c.c1 || '#7c5cff') + '"></label><label class="tb-col">Color 2<input type="color" data-isl="c2" value="' + (c.c2 || '#e0409a') + '"></label><button class="tb-btn sm" data-tb="usecustom">Use my colors</button></div>' +
+      rng('ang', 'Color angle', 0, 360, 5, c.ang, '°') + rng('scale', 'Size', 0.8, 1.4, 0.05, c.scale, '×') + rng('rad', 'Roundness', 10, 34, 1, c.rad, ' px') + rng('off', 'Distance from the edge', 0, 60, 2, c.off, ' px') +
+      '<div class="tb-pills"><button class="tb-pill' + ((c.at || 'top') === 'top' ? ' on' : '') + '" data-tb="at" data-v="top">⬆ Top</button><button class="tb-pill' + (c.at === 'bottom' ? ' on' : '') + '" data-tb="at" data-v="bottom">⬇ Bottom</button></div>' +
+      '<label class="tb-lab" style="margin-top:8px">Auto close <select class="tb-sel sm" data-isl="autoSec">' + [[0, 'Never'], [5, '5 s'], [9, '9 s'], [15, '15 s'], [30, '30 s']].map(a => '<option value="' + a[0] + '"' + ((c.autoSec == null ? 9 : c.autoSec) === a[0] ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select></label>' +
+      sw('sound', 'Soft sounds', 'A quiet tick when something finishes or fails') + sw('vib', 'Vibrate', 'Short buzz on finish or fail (Android phones; iPhone does not allow it)') + sw('quiet', 'Quiet mode', 'Only show problems, updates, schedules, queue and timers') +
+      '<div class="tb-row"><input id="tbMyN" class="tb-in" style="flex:1;min-width:120px" maxlength="20" placeholder="Name this look"><button class="tb-btn" data-tb="savemy">Save my look</button></div>' +
+      ((c.mine || []).length ? '<div class="tb-looks" style="margin-top:10px">' + c.mine.map((m, i) => '<button type="button" class="tb-look' + (c.look === 'my:' + i ? ' on' : '') + '" data-tb="look" data-v="my:' + i + '" style="--g:linear-gradient(' + m.a + 'deg,' + m.c1 + ',' + m.c2 + ')"><i></i><span>' + esc(m.n) + '</span><u data-tb="delmy" data-i="' + i + '" title="Delete">✕</u></button>').join('') + '</div>' : '') +
+      '<div class="tb-row"><button class="tb-btn ghost" data-tb="isreset">Reset to default</button></div></div>' + '<div class="tb-card"><h3>Try it</h3><div class="tb-chips">' + I.demos.map(d => '<button class="tb-chip" data-tb="demo" data-v="' + d + '"><b>' + d + '</b></button>').join('') + '</div></div>' +
       '<div class="tb-card"><h3>Focus timer</h3><div class="tb-row"><select id="tbTm" class="tb-sel sm">' + [1, 5, 10, 25, 45].map(m => '<option value="' + m + '"' + (m === 5 ? ' selected' : '') + '>' + m + ' min</option>').join('') + '</select><button class="tb-btn" data-tb="timer">Start timer</button><button class="tb-btn ghost" data-tb="timerstop">Stop</button></div></div>';
   }
 
@@ -186,6 +195,11 @@
     else if (a === 'ts') insertText('<t:' + unix() + ':' + v + '>');
     else if (a === 'demo') RexIsland.demo(v);
     else if (a === 'desk') { RexIsland.setCfg({ desk: v }); paint(); RexIsland.demo('queue'); }
+    else if (a === 'at') { RexIsland.setCfg({ at: v }); paint(); RexIsland.preview(); }
+    else if (a === 'usecustom') { RexIsland.setCfg({ look: 'custom' }); paint(); RexIsland.preview(); }
+    else if (a === 'savemy') { const n = ($('tbMyN').value || '').trim() || 'My look'; const cf = RexIsland.cfg(), mine = (cf.mine || []).slice(0, 7); const sp = cf.look && /^my:/.test(cf.look) ? mine[+cf.look.slice(3)] : null; mine.push({ n: n.slice(0, 20), c1: sp ? sp.c1 : cf.c1, c2: sp ? sp.c2 : cf.c2, a: sp ? sp.a : cf.ang }); RexIsland.setCfg({ mine, look: 'my:' + (mine.length - 1) }); say('Saved "' + n + '"', 'success'); paint(); RexIsland.preview(); }
+    else if (a === 'delmy') { e.stopPropagation(); const cf = RexIsland.cfg(), mine = (cf.mine || []).slice(); mine.splice(+b.dataset.i, 1); RexIsland.setCfg({ mine, look: 'black' }); paint(); }
+    else if (a === 'isreset') { RexIsland.setCfg({ look: 'black', c1: '#7c5cff', c2: '#e0409a', ang: 135, scale: 1, rad: 22, off: 0, at: 'top', autoSec: 9, sound: false, vib: false, quiet: false }); paint(); RexIsland.preview(); say('Island reset', 'success'); }
     else if (a === 'look') { RexIsland.setCfg({ look: v }); paint(); RexIsland.demo('send'); }
     else if (a === 'timer') RexIsland.timer.start(+$('tbTm').value, 'Focus timer'); else if (a === 'timerstop') RexIsland.timer.stop();
   }
@@ -193,9 +207,13 @@
     const t = e.target;
     if (t.id === 'tbDelay') { queue.delay = +t.value; sq(); } else if (t.id === 'tbWh') { tst.sel = t.value; tst.res = null; }
     else if (t.id === 'tbTs') { ts.when = t.value; paint(); }
+    else if (t.dataset && t.dataset.isl && t.type === 'select-one') { RexIsland.setCfg({ [t.dataset.isl]: +t.value }); RexIsland.preview(); }
     else if (t.dataset && t.dataset.tb === 'isw') { RexIsland.setCfg({ [t.dataset.k]: t.checked }); }
   }
-  function onInput(e) { if (e.target.id === 'tbEq') { emo.q = e.target.value; paint(); } }
+  function onInput(e) {
+    const t = e.target; if (t.id === 'tbEq') { emo.q = t.value; paint(); return; }
+    if (t.dataset && t.dataset.isl && t.type !== 'select-one') { const k = t.dataset.isl; let v = t.type === 'range' ? +t.value : t.value; const patch = { [k]: v }; if ((k === 'c1' || k === 'c2') && !/^my:/.test(RexIsland.cfg().look)) patch.look = 'custom'; RexIsland.setCfg(patch); const r = box().querySelector('[data-rv="' + k + '"]'); if (r) r.textContent = v + (t.dataset.u || ''); RexIsland.preview(); }
+  }
   function open(opts) {
     const el = box(); if (!el) return; if (!wired) { wired = true; el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('input', onInput); }
     if (opts && opts.tab) tab = opts.tab; if (opts && opts.whId) { tst.sel = opts.whId; tst.res = null; } if (opts && opts.target) target = opts.target; queue.items.forEach(i => { if (i.status === 'sending') i.status = 'wait'; }); paint();

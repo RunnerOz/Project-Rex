@@ -59,6 +59,8 @@
     { t: 'Search everything', x: 'Press ' + MOD + ' + K (or this button) and start typing. Rex finds pages, projects, tasks, notes, templates, webhook names and Live Events, and also runs commands.', sel: '.topbar [onclick="openPalette()"], .topbar .icon-btn' },
     { t: 'Live Events 🎃', x: 'Seasonal and silly holiday events with hidden collectibles, rewards and Rex skins. They start by themselves from your device’s calendar, and the Holiday Center calendar shows them too.', sel: '.nav-item[data-view="events"]' },
     { t: 'Updates are always your choice', x: 'Rex never updates by itself. Refreshing or reopening it will not install anything. When you want a new version, open Update Center and press Update Now.', sel: '.nav-item[data-act="updates"]' },
+    { t: 'Meet the Rex Island 🏝️', x: 'This little pill shows what Rex is doing: sending a message, a queue, a scheduled countdown, an update, or the AI thinking. Tap it to open it, swipe it sideways to switch. On a computer a Live activity panel appears in the corner too.', sel: '#rexIsland', pre: function () { try { if (window.RexIsland && RexIsland.allowed()) RexIsland.show({ id: 'tour', icon: '✨', title: 'Hi, I am the Island', sub: 'I show what Rex is doing', progress: 0.65, short: true, prio: 40, ttl: 60000 }); } catch (e) {} } },
+    { t: 'Make the Island yours 🎨', x: 'Open Toolbox, then Island: pick from 15 looks or make your own colors, change the size and shape, move it to the bottom, and switch things on or off. Quiet mode keeps it to the important stuff.', sel: '.nav-item[data-view="toolbox"]' },
     { t: 'Shortcuts and help', x: 'Press ? any time for a searchable list of shortcuts and commands. You can replay this tour from there, or with ' + MOD + ' + K and “tour”. Enjoy!', sel: '.topbar [onclick="openShortcutsModal()"]' }
   ];
   let T = null; // { i, ov, spot, card, onKey, onResize }
@@ -80,14 +82,14 @@
     card.style.left = left + 'px'; card.style.top = top + 'px';
   }
   function show(i) {
-    if (!T) return; T.i = i; const s = STEPS[i], last = i === STEPS.length - 1, el = target(s.sel);
+    if (!T) return; T.i = i; const s = STEPS[i], last = i === STEPS.length - 1; try { if (window.RexIsland) RexIsland.end('tour'); if (s.pre) s.pre(); } catch (e) {} const el = target(s.sel);
     if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
     T.card.innerHTML = '<div class="tour-step">Step ' + (i + 1) + ' of ' + STEPS.length + '</div><h3 id="tourT">' + E(s.t) + '</h3><p>' + E(s.x) + '</p>' +
       '<div class="tour-dots" aria-hidden="true">' + STEPS.map((_, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</div>' +
       '<div class="tour-btns"><button type="button" class="btn btn-sm" data-t="skip">' + (last ? 'Close' : 'Skip tour') + '</button><span style="flex:1"></span>' + (i ? '<button type="button" class="btn btn-sm" data-t="back">Back</button>' : '') + '<button type="button" class="btn btn-sm btn-primary" data-t="next">' + (last ? 'Finish' : (i ? 'Next' : 'Start')) + '</button></div>';
     place(); const n = T.card.querySelector('[data-t="next"]'); if (n) n.focus({ preventScroll: true });
   }
-  function end(done) { if (!T) return; document.removeEventListener('keydown', T.onKey, true); removeEventListener('resize', T.onResize); removeEventListener('scroll', T.onResize, true); T.ov.remove(); T = null; write({ v: 1, at: Date.now(), done: !!done, skipped: !done }); }
+  function end(done) { try { if (window.RexIsland) RexIsland.end('tour'); } catch (e) {} if (!T) return; document.removeEventListener('keydown', T.onKey, true); removeEventListener('resize', T.onResize); removeEventListener('scroll', T.onResize, true); T.ov.remove(); T = null; write({ v: 1, at: Date.now(), done: !!done, skipped: !done }); }
   function start() {
     if (T) return;
     document.querySelectorAll('.modal-bg.show').forEach(m => m.classList.remove('show'));

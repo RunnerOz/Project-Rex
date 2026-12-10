@@ -2,7 +2,19 @@
 
 Project Rex Center is a local-only Discord webhook dashboard with a holiday center, developer clock, Rex Studio project workspace, restore points, and an update log. All data stays in your browser (`localStorage`); there is no server and no account.
 
-**Current version: V14.14.0**
+**Current version: V14.18.0**
+
+### V14.18.0: Island takes over pop-ups
+Pop-up messages and the saved tag move into the Island.
+
+### V14.17.0: Island in the tour
+Two new tour steps about the Island; the save tag moves into the Island on phones.
+
+### V14.16.0: Customizable Island
+Custom colors, size, shape, position, saved looks, sounds, quiet mode and 15 more app themes.
+
+### V14.15.0: More themes
+12 new app themes and 15 Island looks.
 
 ### V14.14.0: Desktop Island, activity panel, better preview
 Live activity panel, bigger Island, richer live preview and a resizable split.

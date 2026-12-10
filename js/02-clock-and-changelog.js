@@ -212,6 +212,43 @@
 
     const CHANGELOG = [
         {
+            version: '14.18.0', date: 'Dec 9, 2026', time: '', icon: '🏝️', size: 'medium',
+            summary: 'The Island now takes over the pop-up messages and the "saved" tag.',
+            items: [
+                { type: 'improve', text: 'Pop-up messages like "Copied", "Saved" and "Added to the queue" now show in the Island instead of a pop-up. Errors open up fully so you can read them.' },
+                { type: 'improve', text: 'The "All changes saved" tag is hidden everywhere the Island is on. The Island warns you only if saving fails.' },
+                { type: 'improve', text: 'Two switches in Toolbox, Island bring the old pop-ups or the saved tag back if you want them. If the Island is off, nothing changes.' }
+            ]
+        },
+        {
+            version: '14.17.0', date: 'Dec 9, 2026', time: '', icon: '🧭', size: 'small',
+            summary: 'The Island joins the first-run tour, and takes over the "All changes saved" tag on phones.',
+            items: [
+                { type: 'feature', text: 'The tour now has two Island steps: "Meet the Rex Island" (it shows a live example) and "Make the Island yours". You can replay the tour with Cmd+K and "tour".' },
+                { type: 'improve', text: 'On phones the "All changes saved" tag in the top bar is hidden. The Island speaks up only if saving ever fails, with a Backup button. You can turn this back on in Toolbox, Island.' }
+            ]
+        },
+        {
+            version: '14.16.0', date: 'Dec 9, 2026', time: '', icon: '🎛️', size: 'medium',
+            summary: 'Make the Island your own, and 15 more app themes.',
+            items: [
+                { type: 'feature', text: 'Island customizer in Toolbox, Island: pick your own two colors and angle, change the size, roundness and distance from the edge, move it to the bottom, and choose how long it stays open.' },
+                { type: 'feature', text: 'Save your own looks by name (up to 8) and switch between them. Text turns dark by itself on light colors.' },
+                { type: 'feature', text: 'Soft sounds, vibration (Android phones) and Quiet mode, which only shows problems, updates, schedules, the queue and timers.' },
+                { type: 'feature', text: '15 more app themes in the Theme Studio, including Nord, Solarized, Gruvbox, Tokyo Night, Synthwave, Sakura Night, Sunrise, Emerald, Ruby, Sapphire, Coffee Shop, Mint Chip and holiday themes for Christmas, Halloween and Hanukkah.' },
+                { type: 'improve', text: 'Changing a setting shows your Island right away so you can see it. A Reset button puts everything back.' }
+            ]
+        },
+        {
+            version: '14.15.0', date: 'Dec 9, 2026', time: '', icon: '🎨', size: 'medium',
+            summary: 'Lots more themes: 12 new app themes and 15 Island looks.',
+            items: [
+                { type: 'feature', text: '12 new ready-made app themes in the Theme Studio: Cherry Blossom, Ocean Deep, Forest, Dracula, Lavender Dream, Cyberpunk, Mocha, Arctic, Rose Gold, Matrix, Candy Pop and Graphite. Plus 6 more accent colors.' },
+                { type: 'feature', text: '15 Island looks to pick from in Toolbox, Island: Black, Glass, Rex, Ocean, Forest, Sunset, Neon, Candy, Mint, Midnight, Gold, Lava, an animated Rainbow, Match my app (follows your accent color) and Seasonal (changes with the time of year).' },
+                { type: 'improve', text: 'The Island look also applies to the computer activity panel. The picker now shows a color swatch for each look.' }
+            ]
+        },
+        {
             version: '14.14.0', date: 'Dec 9, 2026', time: '', icon: '🖥️', size: 'medium',
             summary: 'A bigger Island and a live activity panel for computers, and a better live preview.',
             items: [
