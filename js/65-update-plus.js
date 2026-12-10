@@ -117,7 +117,7 @@
       const focused = document.activeElement && document.activeElement.id === 'upQ', pos = focused ? document.activeElement.selectionStart : 0;
       if (!box || !box.isConnected) { box = document.createElement('div'); box.id = 'upPlus'; const hero = host.querySelector('.ucs-hero'); if (hero) hero.insertAdjacentElement('afterend', box); else host.appendChild(box); }
       const sv = style(); host.classList.toggle('ucs-apple', sv === 'apple'); host.classList.toggle('ucs-rex', sv === 'rex');
-      box.innerHTML = (sv === 'apple' ? appleHTML() : sv === 'rex' ? rexHTML() : '') + nextHTML() + readyHTML() + histHTML() + searchHTML() + styleSwitch();
+      box.innerHTML = (sv === 'apple' ? appleHTML() : sv === 'rex' ? rexHTML() : '') + nextHTML() + readyHTML() + histHTML() + searchHTML() + (window.RexAnnounce ? RexAnnounce.html() : '') + styleSwitch();
       const tx = style() === 'classic' && host.querySelector('.ucs-hero .ucs-tx'); if (tx) { const old = tx.querySelector('.upx-bar'); if (old) old.remove(); tx.insertAdjacentHTML('beforeend', barHTML()); }
       if (!box.dataset.w) { box.dataset.w = 1; box.addEventListener('toggle', e => { const d = e.target, k = d.dataset && d.dataset.k; if (!k) return; if (/^v\d/.test(k)) OPEN.v[k.slice(1)] = d.open; else OPEN[k] = d.open; }, true); }
       const inp = box.querySelector('#upQ'); if (inp) { inp.oninput = () => { q = inp.value.trim(); draw(); }; if (focused) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } }

@@ -212,6 +212,15 @@
 
     const CHANGELOG = [
         {
+            version: '14.13.0', date: 'Dec 9, 2026', time: '', icon: '📣', size: 'small',
+            summary: 'Rex can tell your Discord what is new in an update.',
+            items: [
+                { type: 'feature', text: 'New "Tell my Discord" card in the update area: pick a webhook and Rex posts a "what is new" message when an update is available and again after you install it. One post per version.' },
+                { type: 'feature', text: 'A "Post what\'s new now" button sends the notes for the newest version whenever you like.' },
+                { type: 'improve', text: 'It is off until you turn it on, and it only posts while Rex is open.' }
+            ]
+        },
+        {
             version: '14.12.0', date: 'Dec 8, 2026', time: '', icon: '🏝️', size: 'medium',
             summary: 'A nicer, smoother Island.',
             items: [

@@ -686,6 +686,6 @@ async function boot() {
 }
 
 window.RexUpd = { check, installNow, remindLater, remindNow, goBack, repair, open, openSettings, paintDot, render: renderAll, renderSettingsUpdates, settingsSearch, exportShareable, copyDiagnostics, confirmReset, redact,
-    state: () => ({ running: APP_VERSION, installed: installedVersion(), latest: latestVersion(), available: updateAvailable(), status: statusInfo().key, okAt: S.okAt, pointer: S.pointer, saved: S.saved.slice() }) };
+    release: v => findRelease(v || latestVersion()), state: () => ({ running: APP_VERSION, installed: installedVersion(), latest: latestVersion(), available: updateAvailable(), status: statusInfo().key, okAt: S.okAt, pointer: S.pointer, saved: S.saved.slice() }) };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 })();

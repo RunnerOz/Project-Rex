@@ -1,21 +1,19 @@
 {
-  "version": "14.12.0",
-  "date": "Dec 8, 2026",
-  "summary": "A nicer, smoother Island.",
-  "notes": "The Island now stretches and shrinks smoothly between sizes, like the real one.",
+  "version": "14.13.0",
+  "date": "Dec 9, 2026",
+  "summary": "Rex can tell your Discord what is new in an update.",
+  "notes": "New \"Tell my Discord\" card in the update area: pick a webhook and Rex posts a \"what is new\" message when an update is available and again after you install it. One post per version.",
   "changes": [
-    "The Island now stretches and shrinks smoothly between sizes, like the real one.",
-    "New layout: icon on the left, live status on the right (a moving sound bar while Rex works, a progress ring for countdowns and queues, a check mark when something is done).",
-    "A soft glow in green, yellow, red or blue shows how things are going.",
-    "Three looks to pick from in Toolbox, Island: Black, Glass and Rex color.",
-    "Swipe down on the pill to open it and swipe up to close it. It also closes itself after 9 seconds (you can turn that off)."
+    "New \"Tell my Discord\" card in the update area: pick a webhook and Rex posts a \"what is new\" message when an update is available and again after you install it. One post per version.",
+    "A \"Post what's new now\" button sends the notes for the newest version whenever you like.",
+    "It is off until you turn it on, and it only posts while Rex is open."
   ],
   "names": {
     "computer": "RexOS",
     "phone": "RexOS"
   },
-  "size": "medium",
-  "build": "a068c626766a620c",
+  "size": "small",
+  "build": "f30be07064690d3f",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -94,6 +92,7 @@
     "js/69-ai-tools.js",
     "js/70-island.js",
     "js/71-toolbox.js",
+    "js/72-update-announce.js",
     "js/i18n-data.js",
     "js/insider-data.js",
     "icons/icon-192.png",
@@ -105,6 +104,25 @@
     "icons/insider/rexos29-aurora.jpg"
   ],
   "history": [
+    {
+      "version": "14.13.0",
+      "date": "Dec 9, 2026",
+      "summary": "Rex can tell your Discord what is new in an update.",
+      "items": [
+        {
+          "type": "feature",
+          "text": "New \"Tell my Discord\" card in the update area: pick a webhook and Rex posts a \"what is new\" message when an update is available and again after you install it. One post per version."
+        },
+        {
+          "type": "feature",
+          "text": "A \"Post what's new now\" button sends the notes for the newest version whenever you like."
+        },
+        {
+          "type": "improve",
+          "text": "It is off until you turn it on, and it only posts while Rex is open."
+        }
+      ]
+    },
     {
       "version": "14.12.0",
       "date": "Dec 8, 2026",

@@ -2072,3 +2072,4 @@ body.rxi-upd #rexUpdBanner{display:none!important}
 .rxi-chk path{stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:none!important}
 .rxi:not(.ex) .rxi-tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .rxi.s-glass .rxi-in{background:rgba(12,12,20,.72)}
+.tb-sw{position:relative}
