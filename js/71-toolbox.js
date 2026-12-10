@@ -156,6 +156,7 @@
     const sw = (k, t, d) => '<label class="tb-sw"><span><b>' + t + '</b><small>' + d + '</small></span><input type="checkbox" data-tb="isw" data-k="' + k + '"' + (c[k] ? ' checked' : '') + '><i></i></label>';
     return '<div class="tb-card"><h3>Rex Island</h3><p>A little pill at the top of your phone that shows what Rex is doing. It is made inside the app: websites cannot use the real iPhone Dynamic Island. Tap the pill to open it, swipe it sideways to switch.</p>' +
       sw('on', 'Show the Island', 'Master switch') + sw('desktop', 'Also on computer', 'Off = phone only') + sw('send', 'Sending', 'Shows while a message goes out') + sw('upd', 'Updates', 'Checking and update available') + sw('ai', 'AI', 'Shows when the AI is thinking') + sw('xmas', 'Christmas countdown', 'Only in December') + sw('sched', 'Scheduled message countdown', 'Shows the last 30 minutes before a scheduled send') + sw('warn', 'Problem alerts', 'Warns when a send fails and offers the Tester') + sw('rest', 'Quick actions pill', 'Keep a small Rex pill on screen with shortcut buttons') + '</div>' +
+      '<div class="tb-card"><h3>On a computer</h3><p>Pick what shows on a big screen. The panel keeps one card per running job in a corner (drag it where you want).</p><div class="tb-pills">' + [['both', 'Pill + panel'], ['pill', 'Pill only'], ['panel', 'Panel only']].map(a => '<button class="tb-pill' + ((c.desk || 'both') === a[0] ? ' on' : '') + '" data-tb="desk" data-v="' + a[0] + '">' + a[1] + '</button>').join('') + '</div></div>' +
       '<div class="tb-card"><h3>Look</h3><div class="tb-pills">' + [['black', '⚫ Black'], ['glass', '🫧 Glass'], ['rex', '🦖 Rex color']].map(a => '<button class="tb-pill' + ((c.look || 'black') === a[0] ? ' on' : '') + '" data-tb="look" data-v="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>' + sw('morph', 'Smooth grow and shrink', 'The pill stretches like the real one') + sw('auto', 'Auto close', 'Closes itself 9 seconds after you open it') + '</div>' +
       '<div class="tb-card"><h3>Try it</h3><div class="tb-chips">' + I.demos.map(d => '<button class="tb-chip" data-tb="demo" data-v="' + d + '"><b>' + d + '</b></button>').join('') + '</div></div>' +
       '<div class="tb-card"><h3>Focus timer</h3><div class="tb-row"><select id="tbTm" class="tb-sel sm">' + [1, 5, 10, 25, 45].map(m => '<option value="' + m + '"' + (m === 5 ? ' selected' : '') + '>' + m + ' min</option>').join('') + '</select><button class="tb-btn" data-tb="timer">Start timer</button><button class="tb-btn ghost" data-tb="timerstop">Stop</button></div></div>';
@@ -184,6 +185,7 @@
     else if (a === 'emo') insertText(v);
     else if (a === 'ts') insertText('<t:' + unix() + ':' + v + '>');
     else if (a === 'demo') RexIsland.demo(v);
+    else if (a === 'desk') { RexIsland.setCfg({ desk: v }); paint(); RexIsland.demo('queue'); }
     else if (a === 'look') { RexIsland.setCfg({ look: v }); paint(); RexIsland.demo('send'); }
     else if (a === 'timer') RexIsland.timer.start(+$('tbTm').value, 'Focus timer'); else if (a === 'timerstop') RexIsland.timer.stop();
   }

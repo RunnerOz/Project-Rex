@@ -5,9 +5,11 @@
   const KEY = 'rex1410_island';
   const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } };
-  const cfg = Object.assign({ look: 'black', morph: true, auto: true, on: true, desktop: false, send: true, upd: true, ai: true, xmas: true, sched: true, warn: true, rest: false }, jget(KEY, {}));
+  const cfg = Object.assign({ look: 'black', morph: true, auto: true, desk: 'both', on: true, desktop: true, send: true, upd: true, ai: true, xmas: true, sched: true, warn: true, rest: false }, jget(KEY, {}));
   const save = () => jset(KEY, cfg);
   const isPhone = () => window.matchMedia && matchMedia('(max-width:760px)').matches;
+  const pillOK = () => cfg.on && (isPhone() || (cfg.desktop && cfg.desk !== 'panel'));
+  const panelOK = () => cfg.on && !isPhone() && cfg.desktop && cfg.desk !== 'pill';
   const allowed = () => cfg.on && (isPhone() || cfg.desktop);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const acts = []; let idx = 0, expanded = false, el = null, timers = {}, hideT = 0;
@@ -22,6 +24,7 @@
     el.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { cycle(dx < 0 ? 1 : -1); el._sw = Date.now(); } else if (dy > 28 && !expanded) { expanded = true; paint(); el._sw = Date.now(); } else if (dy < -30 && expanded) { expanded = false; paint(); el._sw = Date.now(); } }, { passive: true });
     el.addEventListener('click', e => {
       e._rxiIn = true; if (el._sw && Date.now() - el._sw < 400) return;
+      const go = e.target.closest('[data-rxi-go]'); if (go) { e.stopPropagation(); idx = +go.dataset.rxiGo; paint(); return; }
       const a = e.target.closest('[data-rxi-act]');
       if (a) { e.stopPropagation(); const cur = acts[idx]; const f = cur && cur.actions && cur.actions[+a.dataset.rxiAct]; if (f && f.run) { try { f.run(cur); } catch (er) { console.error(er); } } if (!f || f.close !== false) { if (cur && f && f.end) end(cur.id); expanded = false; } paint(); return; }
       const cur = acts[idx]; if (!cur) return;
@@ -35,20 +38,22 @@
   let lastKey = '', autoT = 0;
   function armAuto() { clearTimeout(autoT); if (expanded && cfg.auto !== false) autoT = setTimeout(() => { expanded = false; paint(); }, 9000); }
   function paint() {
-    if (!allowed() || !acts.length) { if (el) { el.classList.remove('on', 'ex'); } lastKey = ''; return; }
+    try { paintPanel(); } catch (e) { console.error(e); }
+    if (!pillOK() || !acts.length) { if (el) { el.classList.remove('on', 'ex'); } lastKey = ''; return; }
     mk(); if (idx >= acts.length) idx = 0;
     const a = acts[idx], inn = el.firstChild, hasP = typeof a.progress === 'number', wasOn = el.classList.contains('on');
     const before = wasOn ? inn.getBoundingClientRect() : null;
-    el.className = 'rxi on s-' + (cfg.look || 'black') + ' t-' + (a.tone || 'info') + (expanded ? ' ex' : '') + (document.body.classList.contains('standalone') || (navigator.standalone) ? ' sa' : '') + (a.done ? ' dn' : '');
+    el.className = 'rxi on s-' + (cfg.look || 'black') + ' t-' + (a.tone || 'info') + (expanded ? ' ex' : '') + (document.body.classList.contains('standalone') || (navigator.standalone) ? ' sa' : '') + (a.done ? ' dn' : '') + (isPhone() ? '' : ' rxi-d');
     const dots = acts.length > 1 ? '<span class="rxi-dots">' + acts.map((_, i) => '<i' + (i === idx ? ' class="a"' : '') + '></i>').join('') + '</span>' : '';
     const acBtns = expanded && a.actions && a.actions.length ? '<div class="rxi-acts">' + a.actions.map((x, i) => '<button type="button" data-rxi-act="' + i + '">' + esc(x.label) + '</button>').join('') + '</div>' : '';
+    const others = expanded && !isPhone() && acts.length > 1 ? '<div class="rxi-list">' + acts.map((x, i) => i === idx ? '' : '<button type="button" data-rxi-go="' + i + '"><span>' + esc(x.icon || '•') + '</span><b>' + esc(x.title) + '</b>' + (typeof x.progress === 'number' ? '<em>' + Math.round(x.progress * 100) + '%</em>' : '') + '</button>').join('') + '</div>' : '';
     const wave = '<span class="rxi-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
     const trail = expanded ? '' : (hasP ? ring(a.progress) : (a.spin ? wave : ''));
     const icon = a.done && !expanded ? '<svg class="rxi-chk" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : esc(a.icon || '•');
     inn.style.width = ''; inn.style.height = '';
     inn.innerHTML = '<span class="rxi-ic ' + (a.spin && !trail.includes('wave') ? 'spin' : '') + '">' + icon + '</span>' +
-      '<span class="rxi-tx"><b>' + esc(a.title) + '</b>' + (expanded && a.sub || (!expanded && a.sub && a.short) ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' + (trail ? '<span class="rxi-tr">' + trail + '</span>' : '') + dots +
-      (hasP && expanded ? '<span class="rxi-bar"><i style="width:' + Math.round(a.progress * 100) + '%"></i></span>' : '') + acBtns;
+      '<span class="rxi-tx"><b>' + esc(a.title) + '</b>' + (expanded && a.sub || (!expanded && a.sub && (a.short || !isPhone())) ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' + (trail ? '<span class="rxi-tr">' + trail + '</span>' : '') + dots +
+      (hasP && expanded ? '<span class="rxi-bar"><i style="width:' + Math.round(a.progress * 100) + '%"></i></span>' : '') + acBtns + others;
     el.setAttribute('aria-label', a.title + (a.sub ? ', ' + a.sub : ''));
     /* morph: grow or shrink smoothly from the old size to the new one */
     if (before && cfg.morph !== false && !document.body.classList.contains('anim-off') && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) {
@@ -61,6 +66,37 @@
     }
     armAuto();
   }
+
+  /* V14.14.0: Live activity panel (computers): one card per running job, draggable, can be folded */
+  const KP = 'rex1414_panel'; const pos = Object.assign({ x: null, y: null, min: false }, jget(KP, {}));
+  let pnl = null;
+  function paintPanel() {
+    const list = acts.filter(a => a.id !== 'home');
+    if (!panelOK() || !list.length) { if (pnl) pnl.classList.remove('on'); return; }
+    if (!pnl) {
+      pnl = document.createElement('div'); pnl.id = 'rexPanel'; pnl.className = 'rxp'; pnl.setAttribute('role', 'region'); pnl.setAttribute('aria-label', 'Live activity'); document.body.appendChild(pnl);
+      pnl.addEventListener('click', e => {
+        if (e.target.closest('[data-rxp-min]')) { pos.min = !pos.min; jset(KP, pos); paintPanel(); return; }
+        const b = e.target.closest('[data-rxp-act]'); if (!b) return; const [id, n] = b.dataset.rxpAct.split('|'); const a = acts[find(id)]; const f = a && a.actions && a.actions[+n];
+        if (f) { try { f.run && f.run(a); } catch (er) { console.error(er); } if (f.end) end(id); else paint(); }
+      });
+      pnl.addEventListener('pointerdown', e => {
+        const h = e.target.closest('[data-rxp-drag]'); if (!h || e.target.closest('button')) return; e.preventDefault(); h.setPointerCapture(e.pointerId);
+        const r = pnl.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+        const mv = ev => { pos.x = Math.max(0, Math.min(innerWidth - 80, ev.clientX - dx)); pos.y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)); place(); };
+        const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); jset(KP, pos); };
+        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up);
+      });
+      pnl.addEventListener('dblclick', e => { if (e.target.closest('[data-rxp-drag]')) { pos.x = pos.y = null; jset(KP, pos); place(); } });
+    }
+    pnl.className = 'rxp on s-' + (cfg.look || 'black') + (pos.min ? ' mini' : '');
+    const card = a => { const hasP = typeof a.progress === 'number';
+      return '<div class="rxp-c t-' + (a.tone || 'info') + '"><span class="rxp-ic' + (a.spin ? ' spin' : '') + '">' + esc(a.icon || '•') + '</span><div class="rxp-tx"><b>' + esc(a.title) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + (hasP ? '<span class="rxp-bar"><i style="width:' + Math.round(a.progress * 100) + '%"></i></span>' : '') +
+        (a.actions && a.actions.length ? '<div class="rxp-ac">' + a.actions.map((x, i) => '<button type="button" data-rxp-act="' + esc(a.id) + '|' + i + '">' + esc(x.label) + '</button>').join('') + '</div>' : '') + '</div></div>'; };
+    pnl.innerHTML = '<div class="rxp-h" data-rxp-drag title="Drag to move. Double-click to reset."><span>● Live activity <em>' + list.length + '</em></span><button type="button" data-rxp-min aria-label="' + (pos.min ? 'Expand' : 'Fold') + '">' + (pos.min ? '▴' : '▾') + '</button></div>' + (pos.min ? '' : '<div class="rxp-b">' + list.map(card).join('') + '</div>');
+    place();
+  }
+  function place() { if (!pnl) return; if (pos.x == null) { pnl.style.left = 'auto'; pnl.style.top = 'auto'; pnl.style.right = '22px'; pnl.style.bottom = '22px'; } else { pnl.style.right = 'auto'; pnl.style.bottom = 'auto'; pnl.style.left = Math.min(pos.x, innerWidth - 120) + 'px'; pnl.style.top = Math.min(pos.y, innerHeight - 60) + 'px'; } }
   function find(id) { return acts.findIndex(x => x.id === id); }
   function show(o) {
     if (!o || !o.id) return null; o = Object.assign({ tone: 'info', prio: 0 }, o);
@@ -142,7 +178,7 @@
   }
   const QA = [['✉️', 'New message', () => showView('builder')], ['📤', 'Queue', () => { showView('toolbox'); window.RexToolbox && RexToolbox.open({ tab: 'queue' }); }], ['✨', 'Ask AI', () => showView('ollama')], ['🧰', 'Toolbox', () => showView('toolbox')]];
   function homeSync() {
-    if (!(cfg.rest && allowed())) { end('home'); return; }
+    if (!(cfg.rest && pillOK())) { end('home'); return; }
     if (find('home') < 0) show({ id: 'home', icon: '🦖', title: 'Rex', sub: 'Quick actions', prio: -100, actions: QA.map(q => ({ label: q[0] + ' ' + q[1], end: false, run: q[2] })) });
   }
   function hooks() { try { hookSend(); hookUpd(); } catch (e) { console.error('Island hooks', e); } }
@@ -156,7 +192,7 @@
     fail() { show({ id: 'demo', icon: '⚠️', title: 'Send failed', sub: 'Webhook not found', tone: 'bad', ttl: 5000 }); }
   };
   function setCfg(p) { Object.assign(cfg, p); save(); if (!allowed()) { acts.length = 0; } paint(); syncUpd(); homeSync(); }
-  window.RexIsland = { syncUpd, schedSync, problem, show, update, end, done, timer, demo: n => (demos[n] || demos.send)(), demos: Object.keys(demos), cfg: () => Object.assign({}, cfg), setCfg, active: () => acts.map(a => a.id), allowed, repaint: paint };
+  window.RexIsland = { panelOK, pillOK, syncUpd, schedSync, problem, show, update, end, done, timer, demo: n => (demos[n] || demos.send)(), demos: Object.keys(demos), cfg: () => Object.assign({}, cfg), setCfg, active: () => acts.map(a => a.id), allowed, repaint: paint };
   window.addEventListener('resize', () => { paint(); syncUpd(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && expanded) { expanded = false; paint(); } });
   document.addEventListener('click', e => { if (expanded && el && !e._rxiIn && !el.contains(e.target)) { expanded = false; paint(); } });

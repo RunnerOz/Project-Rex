@@ -212,6 +212,16 @@
 
     const CHANGELOG = [
         {
+            version: '14.14.0', date: 'Dec 9, 2026', time: '', icon: '🖥️', size: 'medium',
+            summary: 'A bigger Island and a live activity panel for computers, and a better live preview.',
+            items: [
+                { type: 'feature', text: 'Live activity panel on computers: a card for every running job (sending, queue, countdown, AI, updates) with progress and buttons. Drag it anywhere, fold it, double-click its title to reset.' },
+                { type: 'improve', text: 'The Island is bigger on computers, shows details when you hover, and opens to show everything that is running. Choose Pill, Panel or both in Toolbox, Island.' },
+                { type: 'improve', text: 'The live preview understands more Discord: time stamps, mentions, custom emoji, tap-to-reveal spoilers and big emoji-only messages.' },
+                { type: 'feature', text: 'Drag the bar between the builder and the preview to resize them on a computer. Double-click the bar to reset.' }
+            ]
+        },
+        {
             version: '14.13.0', date: 'Dec 9, 2026', time: '', icon: '📣', size: 'small',
             summary: 'Rex can tell your Discord what is new in an update.',
             items: [

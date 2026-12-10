@@ -28,9 +28,21 @@
     }).join('').replace(/<br>$/, '');
     t = t.replace(/(https?:\/\/[^\s<]+)/g, '<a class="dpv-a">$1</a>');
     t = mdToHtml(t);
+    /* V14.14.0: Discord extras: timestamps, mentions, channels, custom emoji, spoilers */
+    t = t.replace(/&lt;t:(-?\d{1,12})(?::([tTdDfFR]))?&gt;/g, (m, n, f) => '<span class="dpv-ts" title="Discord time">' + tsText(+n, f || 'f') + '</span>');
+    t = t.replace(/&lt;@&amp;(\d+)&gt;/g, '<span class="dpv-men">@role</span>').replace(/&lt;@!?(\d+)&gt;/g, '<span class="dpv-men">@user</span>').replace(/&lt;#(\d+)&gt;/g, '<span class="dpv-men">#channel</span>');
+    t = t.replace(/@(everyone|here)\b/g, '<span class="dpv-men">@$1</span>');
+    t = t.replace(/&lt;a?:([A-Za-z0-9_]{2,32}):(\d+)&gt;/g, '<span class="dpv-cem">:$1:</span>');
+    t = t.replace(/\|\|([\s\S]+?)\|\|/g, '<span class="dpv-sp" tabindex="0" role="button" aria-label="Spoiler, tap to reveal">$1</span>');
     return t.replace(/\u0001(\d+)\u0001/g, (m, i) => keep[+i]);
   }
 
+  function tsText(sec, f) {
+    const d = new Date(sec * 1000); if (isNaN(d)) return 'invalid time';
+    if (f === 'R') { const df = sec - Date.now() / 1000, a = Math.abs(df), u = a < 60 ? [1, 'second'] : a < 3600 ? [60, 'minute'] : a < 86400 ? [3600, 'hour'] : a < 2592000 ? [86400, 'day'] : [2592000, 'month'], n = Math.round(a / u[0]); return df > 0 ? 'in ' + n + ' ' + u[1] + (n === 1 ? '' : 's') : n + ' ' + u[1] + (n === 1 ? '' : 's') + ' ago'; }
+    const o = { t: () => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), T: () => d.toLocaleTimeString(), d: () => d.toLocaleDateString(), D: () => d.toLocaleDateString(undefined, { dateStyle: 'long' }), f: () => d.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }), F: () => d.toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' }) };
+    return (o[f] || o.f)();
+  }
   function frame() { return document.querySelector('.preview-wrap .discord'); }
   function toolbar() {
     const wrap = document.querySelector('.preview-wrap'); if (!wrap || $('dpvBar')) return;
@@ -55,7 +67,7 @@
     const name = $('pName'); if (name && !f.querySelector('.dpv-app')) { const t = document.createElement('span'); t.className = 'dpv-app'; t.textContent = 'APP'; name.insertAdjacentElement('afterend', t); }
     const av = $('pAv'); if (av && !av.dataset.dpv) { av.dataset.dpv = 1; av.addEventListener('error', () => { av.style.visibility = 'hidden'; }); av.addEventListener('load', () => { av.style.visibility = ''; }); }
     const mt = f.querySelector('.mt'); if (mt) mt.textContent = nowText();
-    const msg = $('pMsg'); if (msg) { const has = !!d.content; msg.innerHTML = has ? rich(fill(d.content)) : (d.embedOn ? '' : '<span class="dpv-ph">Your message will look like this…</span>'); msg.style.display = (has || !d.embedOn) ? '' : 'none'; }
+    const msg = $('pMsg'); if (msg) { try { const ct = String(d.content || '').trim(); msg.classList.toggle('dpv-jumbo', !!ct && ct.length <= 40 && /^(?:\p{Extended_Pictographic}\uFE0F?\u200D?|\s)+$/u.test(ct)); } catch (e) { /* ignore */ } const has = !!d.content; msg.innerHTML = has ? rich(fill(d.content)) : (d.embedOn ? '' : '<span class="dpv-ph">Your message will look like this…</span>'); msg.style.display = (has || !d.embedOn) ? '' : 'none'; }
     if (d.embedOn) {
       const e = d.embed, emb = $('pEmbed');
       if (!emb.querySelector('.dpv-auth')) { const a = document.createElement('div'); a.className = 'dpv-auth'; emb.insertBefore(a, emb.firstChild); }
@@ -71,10 +83,23 @@
     const over = (d.content || '').length > 2000; const cc = $('charCount'); if (cc) cc.classList.toggle('dpv-over', over);
   }
   if (typeof window.updatePreview === 'function') { const orig = window.updatePreview; window.updatePreview = function () { const r = orig.apply(this, arguments); try { enhance(); } catch (e) { console.warn('preview', e); } return r; }; }
-  const go = () => { try { toolbar(); apply(); } catch (e) { /* ignore */ } };
+  document.addEventListener('click', e => { const sp = e.target.closest && e.target.closest('.dpv-sp'); if (sp) sp.classList.toggle('on'); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('dpv-sp')) { e.preventDefault(); e.target.classList.toggle('on'); } });
+  /* resizable split (computer screens): drag the bar between the editor and the preview */
+  const KS = 'rex1414_split';
+  function splitInit() {
+    const b = document.querySelector('#view-builder .builder'); if (!b || $('dpvSplit')) return;
+    const h = document.createElement('div'); h.id = 'dpvSplit'; h.className = 'dpv-split'; h.title = 'Drag to resize. Double-click to reset.'; h.setAttribute('role', 'separator'); h.setAttribute('aria-orientation', 'vertical'); b.insertBefore(h, b.children[1] || null);
+    let v = null; try { v = JSON.parse(localStorage.getItem(KS)); } catch (e) { /* ignore */ }
+    const set = f => { f = Math.max(0.3, Math.min(0.7, f)); b.style.setProperty('--bld-l', f + 'fr'); b.style.setProperty('--bld-r', (1 - f) + 'fr'); b.classList.add('dpv-sized'); return f; };
+    if (typeof v === 'number') set(v);
+    h.addEventListener('pointerdown', e => { e.preventDefault(); h.setPointerCapture(e.pointerId); const r = b.getBoundingClientRect(); const mv = ev => { const f = set((ev.clientX - r.left) / r.width); try { localStorage.setItem(KS, JSON.stringify(f)); } catch (x) { /* ignore */ } }; const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); }; h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); });
+    h.addEventListener('dblclick', () => { b.classList.remove('dpv-sized'); b.style.removeProperty('--bld-l'); b.style.removeProperty('--bld-r'); try { localStorage.removeItem(KS); } catch (x) { /* ignore */ } });
+  }
+  const go = () => { try { toolbar(); apply(); splitInit(); } catch (e) { /* ignore */ } };
   /* repaint the preview only when the builder is actually opened, so nothing loads (like the default avatar) before that */
   const prevShow = window.showView;
-  if (typeof prevShow === 'function') window.showView = function (n) { const r = prevShow.apply(this, arguments); if (n === 'builder') { try { toolbar(); apply(); window.updatePreview(); } catch (e) { /* ignore */ } } return r; };
+  if (typeof prevShow === 'function') window.showView = function (n) { const r = prevShow.apply(this, arguments); if (n === 'builder') { try { toolbar(); apply(); splitInit(); window.updatePreview(); } catch (e) { /* ignore */ } } return r; };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 500)); else setTimeout(go, 500);
   window.RexPreview = { cfg: () => Object.assign({}, cfg), set: o => { Object.assign(cfg, o); wr(cfg); apply(); try { updatePreview(); } catch (e) { /* ignore */ } } };
 })();
